@@ -44,3 +44,6 @@ next-env.d.ts
 /.backup/
 /.claude/
 !.env.example
+
+# local deploy target
+/.deploy.env

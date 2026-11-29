@@ -60,9 +60,18 @@ npm run build
 npm run start
 ```
 
-### Deploy on Vercel
+### Deploy
 
-1. Push this folder to a GitHub repository.
-2. In Vercel, import the repository (framework preset: **Next.js**, build command `npm run build`).
-3. Project → Domains → add `androidwithkartik.com` and `www.androidwithkartik.com`, then set the DNS records Vercel shows at your domain registrar.
-4. After it is live, submit `https://androidwithkartik.com/sitemap.xml` in Google Search Console.
+The site runs on our own server with PM2 behind a Cloudflare Tunnel (DNS on Cloudflare).
+
+1. Create `.deploy.env` (git-ignored) with the SSH target: `SERVER=user@host`
+2. Run:
+
+```bash
+./deploy.sh
+```
+
+It type-checks, uploads the code (no `node_modules`, `.next`, backups or `.env` files), installs packages when
+`package-lock.json` changed, builds on the server, restarts the PM2 app and checks the live URL.
+
+Contact form: put `RESEND_API_KEY` (see `.env.example`) in `.env.local` in the app folder on the server, then deploy.
