@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Simple coffee-cup mark in Java's colours (not the official logo file). -->
+  <g fill="none" stroke="#e76f00" stroke-width="7" stroke-linecap="round">
+    <path d="M52 12c-10 10 10 16 0 28"/>
+    <path d="M70 6c-12 12 12 20 0 34"/>
+    <path d="M86 16c-8 8 8 13 0 22"/>
+  </g>
+  <path d="M24 56h72v18c0 22-16 38-36 38S24 96 24 74z" fill="#5382a1"/>
+  <path d="M96 62h6a14 14 0 0 1 0 28h-8" fill="none" stroke="#5382a1" stroke-width="8"/>
+  <rect x="16" y="112" width="88" height="8" rx="4" fill="#5382a1"/>
+</svg>

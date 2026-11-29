@@ -1,0 +1,29 @@
+---
+title: "My Android performance checklist"
+description: "A quick starting point for profiling: startup, jank, memory, and the basics that move the needle."
+date: "2026-11-18"
+tags: ["android", "performance", "profiling"]
+published: true
+---
+
+When an app feels slow, I start with a short checklist:
+
+## 1) Startup
+
+- Identify cold vs warm vs hot paths
+- Use a baseline profile where it makes sense
+- Defer work that doesn’t impact first frame
+
+## 2) Jank
+
+- Look at frame time spikes
+- Reduce overdraw
+- Keep heavy work off the main thread
+
+## 3) Memory
+
+- Watch allocations in scroll-heavy screens
+- Fix obvious leaks first
+
+This is a placeholder post — replace with your real process and links.
+

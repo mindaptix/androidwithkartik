@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Stand-in "dc" mark in Droidcon green; replace with the official logo file. -->
+  <circle cx="64" cy="64" r="60" fill="#0b2a1a"/>
+  <path d="M30 64a18 18 0 1 0 36 0V36" fill="none" stroke="#3ddc84" stroke-width="10" stroke-linecap="round"/>
+  <path d="M100 52a18 18 0 1 0 0 24" fill="none" stroke="#3ddc84" stroke-width="10" stroke-linecap="round"/>
+</svg>

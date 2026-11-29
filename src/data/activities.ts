@@ -1,0 +1,243 @@
+/**
+ * Activities page content (newest first). Only confirmed facts — add more
+ * entries as they happen. Photos are colour-graded files in /public/journey.
+ */
+
+export type ActivityType = "speaker" | "judge" | "conference" | "competition" | "community" | "certification" | "career" | "build" | "volunteer";
+
+export const activityTypes: Record<ActivityType, { label: string; emoji: string; color: string }> = {
+  speaker: { label: "Speaker", emoji: "🎤", color: "#ea4335" },
+  judge: { label: "Judge", emoji: "⚖️", color: "#4285f4" },
+  conference: { label: "Conference", emoji: "🎪", color: "#3ddc84" },
+  competition: { label: "Competition", emoji: "🏆", color: "#fbbc04" },
+  community: { label: "Community", emoji: "💬", color: "#b08cff" },
+  certification: { label: "Certification", emoji: "🏅", color: "#ff7ab6" },
+  career: { label: "Career", emoji: "💼", color: "#6aa8ff" },
+  build: { label: "Side project", emoji: "🛠️", color: "#7c3aed" },
+  volunteer: { label: "Volunteering", emoji: "🤲", color: "#f97316" },
+};
+
+export type Activity = {
+  id: string;
+  /** Group heading on the timeline. */
+  year: string;
+  date: string;
+  type: ActivityType;
+  title: string;
+  org: string;
+  place?: string;
+  text: string;
+  photo?: { src: string; alt: string; objectPosition?: string };
+  link?: { label: string; href: string };
+  upcoming?: boolean;
+};
+
+export const activities: Activity[] = [
+  {
+    id: "awk-december",
+    year: "2026",
+    date: "Dec 2026",
+    type: "community",
+    title: "AndroidWithKartik December series",
+    org: "Instagram · @androidwithkartik",
+    text: "A month of Android posts: Droidcon lessons, Material 3 migration, a coroutines cheat-sheet, StateFlow vs SharedFlow, adaptive layouts, R8 rules and a 2026 recap.",
+    link: { label: "Follow on Instagram", href: "https://www.instagram.com/androidwithkartik/" },
+    upcoming: true,
+  },
+  {
+    id: "kryvo",
+    year: "2026",
+    date: "Nov 2026",
+    type: "build",
+    title: "Launched Kryvo — an AI team on my own server",
+    org: "Personal product",
+    text: "Built over a few weekends: a CEO agent, a Manager and specialist agents that work across Next.js, iOS, SEO and research — running only open models, with every code change waiting for approval.",
+    link: { label: "See it in My Work", href: "/work" },
+  },
+  {
+    id: "ads-london",
+    year: "2026",
+    date: "Nov 2026",
+    type: "conference",
+    title: "Invited to Android Dev Summit London",
+    org: "Google",
+    place: "London, UK",
+    text: "An invitation from Google — one I passed on, then watched every announcement with a fair bit of FOMO. Next time.",
+  },
+  {
+    id: "droidcon-india",
+    year: "2026",
+    date: "Nov 20, 2026",
+    type: "conference",
+    title: "Droidcon India 2026",
+    org: "Droidcon",
+    place: "Bengaluru",
+    text: "A full day of Android 17, AI-powered UI testing, MCP on Android and agents debugging production — plus office hours and conversations with Googlers. Part of the organising team; my ticket was sponsored by Eduardo P. and Greg Fawson.",
+    photo: { src: "/journey/india-welcome-selfie.jpg", alt: "Kartik at the Droidcon India 2026 welcome stage", objectPosition: "50% 35%" },
+  },
+  {
+    id: "innosprint",
+    year: "2026",
+    date: "Oct 24, 2026",
+    type: "judge",
+    title: "Judge at InnoSprint 2.0 — Build with Antigravity",
+    org: "Chandigarh University · GDG Chandigarh · Google for Developers",
+    place: "Chandigarh",
+    text: "Invited to the jury of a student hackathon — reviewing team builds and picking the ideas that shipped real value. Received a token of appreciation from the organisers.",
+    photo: { src: "/journey/cu-judge-recognition.jpg", alt: "Kartik recognised on stage as a judge at InnoSprint 2.0" },
+  },
+  {
+    id: "genai-conclave",
+    year: "2026",
+    date: "Oct 22, 2026",
+    type: "speaker",
+    title: "Speaker at GenAI Conclave 2026",
+    org: "Lovely Professional University · Google for Developers",
+    place: "Jalandhar",
+    text: "Talk: “Beyond Chatbots: Building Intelligent Android Apps with Generative AI” — for a packed hall of students and developers.",
+    photo: { src: "/journey/lpu-speaking.jpg", alt: "Kartik speaking at the podium at LPU", objectPosition: "60% 30%" },
+  },
+  {
+    id: "promptwars",
+    year: "2026",
+    date: "Oct 17, 2026",
+    type: "competition",
+    title: "Top 10 at PromptWars",
+    org: "Google for Developers",
+    text: "“Think it. Prompt it. Win it.” — built with AI against the clock and made it onto the Top 10 leaderboard.",
+    photo: { src: "/journey/promptwars-banner.jpg", alt: "Welcome to PromptWars banner by Google for Developers" },
+  },
+  {
+    id: "droidcon-berlin",
+    year: "2026",
+    date: "Oct 7–9, 2026",
+    type: "conference",
+    title: "Droidcon Berlin 2026",
+    org: "Droidcon",
+    place: "Messe Berlin, Germany",
+    text: "Three days, 20+ talks — smart glasses, on-device AI, Compose deep dives and ANRs at scale — and walks across Berlin between sessions. On the organising team for next.app’s six events under one roof.",
+    photo: { src: "/journey/berlin-stage-selfie.jpg", alt: "Kartik at the Droidcon Berlin 2026 main stage" },
+  },
+  {
+    id: "promotion",
+    year: "2026",
+    date: "Apr 2026",
+    type: "career",
+    title: "Promoted to Senior Software Engineer",
+    org: "Vyntelligence",
+    place: "Remote",
+    text: "Five and a half years after joining as a Software Product Engineer — same product, bigger scope.",
+  },
+  {
+    id: "droidcon-london-2024",
+    year: "2024",
+    date: "Oct 31 – Nov 1, 2024",
+    type: "conference",
+    title: "Droidcon London 2024",
+    org: "Droidcon",
+    place: "London, UK",
+    text: "Back in London five years after the first one — a Halloween-week edition, and a second Droidcon London, this time with a TEAM badge.",
+    photo: { src: "/badges/droidcon-london-2024.jpg", alt: "Kartik’s Droidcon London 2024 badge", objectPosition: "50% 35%" },
+  },
+  {
+    id: "suez-innovation-day",
+    year: "2024",
+    date: "Oct 16, 2024",
+    type: "conference",
+    title: "SUEZ Innovation Day",
+    org: "SUEZ · representing Vyn",
+    place: "Residency Tower, Coimbatore",
+    text: "Attended as a delegate representing Vyn at SUEZ’s innovation day in Coimbatore.",
+    photo: { src: "/badges/suez-innovation-day-2024.jpg", alt: "Kartik’s SUEZ Innovation Day 2024 delegate badge", objectPosition: "50% 25%" },
+  },
+  {
+    id: "vyn",
+    year: "2020",
+    date: "Aug 2020",
+    type: "career",
+    title: "Building Vyn SmartVideoNotes",
+    org: "Vyntelligence",
+    place: "Gurugram",
+    text: "Video-first Android app for capturing and sharing mission-critical moments — CameraX, a RxJava → Kotlin Flow migration and app load times cut in half.",
+    link: { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.vyntelligence.vyn" },
+  },
+  {
+    id: "london-office-talk",
+    year: "2019",
+    date: "Dec 2019",
+    type: "speaker",
+    title: "Talk at our London office",
+    org: "HumanLearning · Vyntelligence",
+    place: "London, UK",
+    text: "Presented what’s coming next in Android and which of it we could bring into Vyn — and showed Quotum, a travel app I built myself to connect nearby travellers.",
+    photo: { src: "/journey/london-office-talk.jpg", alt: "Kartik presenting at the London office in 2019", objectPosition: "30% 50%" },
+  },
+  {
+    id: "droidcon-team",
+    year: "2019",
+    date: "Since 2019",
+    type: "community",
+    title: "Joined the Droidcon organising team",
+    org: "Droidcon",
+    text: "Started helping run Droidcon in 2019 — and have been on the team ever since, from London to Berlin to Bengaluru.",
+  },
+  {
+    id: "droidcon-london",
+    year: "2019",
+    date: "Oct 24–25, 2019",
+    type: "conference",
+    title: "Droidcon London 2019",
+    org: "Droidcon",
+    place: "London, UK",
+    text: "Two days of Android talks at one of Europe’s biggest Android conferences, organised by Skills Matter — the first Droidcon on the journey.",
+    photo: { src: "/badges/droidcon-london-2019.jpg", alt: "Kartik’s Droidcon London 2019 badge", objectPosition: "50% 30%" },
+  },
+  {
+    id: "aad",
+    year: "2018",
+    date: "Mar 2018",
+    type: "certification",
+    title: "Google Certified Associate Android Developer",
+    org: "Google",
+    text: "Certified by Google for building Android apps with modern best practices.",
+  },
+  {
+    id: "gdd-india-2017",
+    year: "2017",
+    date: "Dec 2017",
+    type: "conference",
+    title: "Google Developer Days India 2017",
+    org: "Google",
+    place: "Bengaluru",
+    text: "Sessions straight from Google’s product teams — the first big Google developer event on the journey.",
+    photo: { src: "/badges/gdd-india-2017.jpg", alt: "Google Developer Days India 2017 badge", objectPosition: "50% 40%" },
+  },
+  {
+    id: "doar",
+    year: "2016",
+    date: "Sep 2016 – Present",
+    type: "volunteer",
+    title: "Volunteer with Donate an Hour",
+    org: "DoaR India",
+    text: "Giving an hour to education — a habit that started in 2016 and never stopped.",
+  },
+  {
+    id: "humanlearning",
+    year: "2015",
+    date: "Dec 2015",
+    type: "career",
+    title: "Joined humanLearning",
+    org: "humanLearning Ltd · London",
+    text: "Started on Winsight, a learning & development app — the first of almost five years with a London team.",
+  },
+  {
+    id: "stack-overflow",
+    year: "Ongoing",
+    date: "Ongoing",
+    type: "community",
+    title: "Answering Android questions on Stack Overflow",
+    org: "Stack Overflow",
+    text: "Helping fellow developers with Android, Kotlin and Java questions.",
+    link: { label: "Profile", href: "https://stackoverflow.com/users/4613372/kartik-setia" },
+  },
+];

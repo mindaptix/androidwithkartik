@@ -1,0 +1,1770 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/*
+ * Theme: "Android Night" — deep ink background, aurora glows, glass panels.
+ * Green = Android, blue = Compose/Google, violet + amber as supporting accents.
+ */
+:root {
+  color-scheme: dark;
+  --page: #06080c;
+  --page-2: #0a0e14;
+  --surface: rgba(255, 255, 255, 0.035);
+  --surface-2: rgba(255, 255, 255, 0.06);
+  --surface-solid: #0d1219;
+  --ink: #eef2f6;
+  --muted: #98a3b3;
+  --faint: #5d6878;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent: #3ddc84;
+  --accent-ink: #04140b;
+  --accent-soft: rgba(61, 220, 132, 0.14);
+  --blue: #6aa8ff;
+  --violet: #b08cff;
+  --amber: #ffc857;
+  --pink: #ff7ab6;
+  --dark: #04060a;
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 60px rgba(0, 0, 0, 0.55);
+  --glow-green: 0 0 0 1px rgba(61, 220, 132, 0.35), 0 10px 40px rgba(61, 220, 132, 0.25);
+}
+
+@theme inline {
+  --color-background: var(--page);
+  --color-foreground: var(--ink);
+  --color-accent: var(--accent);
+  --color-blue: var(--blue);
+  --color-violet: var(--violet);
+  --color-amber: var(--amber);
+  --color-pink: var(--pink);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+html {
+  background: var(--page);
+}
+
+body {
+  position: relative;
+  background:
+    radial-gradient(1200px 700px at 12% -10%, rgba(61, 220, 132, 0.16), transparent 60%),
+    radial-gradient(900px 600px at 95% 5%, rgba(106, 168, 255, 0.14), transparent 60%),
+    radial-gradient(900px 700px at 50% 110%, rgba(176, 140, 255, 0.10), transparent 60%),
+    var(--page);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* Dot grid over the whole page, fading towards the bottom. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black 0%, rgba(0, 0, 0, 0.35) 70%, transparent 100%);
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, -apple-system;
+}
+
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+::selection {
+  background: rgba(61, 220, 132, 0.4);
+  color: #fff;
+}
+
+* {
+  scroll-margin-top: 6rem;
+}
+
+/* ---------- Surfaces ---------- */
+
+.section {
+  position: relative;
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+
+/* Soft corner glow so big panels never read as flat empty boxes. */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background:
+    radial-gradient(600px 260px at 0% 0%, rgba(61, 220, 132, 0.10), transparent 70%),
+    radial-gradient(500px 240px at 100% 100%, rgba(106, 168, 255, 0.08), transparent 70%);
+}
+
+.section > * {
+  position: relative;
+}
+
+.section-dark {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  background:
+    radial-gradient(700px 320px at 100% 0%, rgba(176, 140, 255, 0.16), transparent 70%),
+    radial-gradient(700px 320px at 0% 100%, rgba(61, 220, 132, 0.14), transparent 70%),
+    linear-gradient(180deg, #0b1017, #070a0f);
+  color: #ffffff;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+.section-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+}
+
+.section-dark > * {
+  position: relative;
+}
+
+.card {
+  position: relative;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease,
+    border-color 250ms ease,
+    background-color 250ms ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  background: var(--surface-2);
+  border-color: rgba(61, 220, 132, 0.35);
+  box-shadow: var(--shadow), 0 0 0 1px rgba(61, 220, 132, 0.12);
+}
+
+/* Card with a thin animated gradient edge. */
+.card-glow {
+  position: relative;
+  border-radius: 22px;
+  background: var(--surface-solid);
+  isolation: isolate;
+}
+
+.card-glow::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--angle, 0deg),
+    rgba(61, 220, 132, 0.7),
+    rgba(106, 168, 255, 0.5),
+    rgba(176, 140, 255, 0.5),
+    rgba(61, 220, 132, 0.7)
+  );
+  animation: spin-angle 8s linear infinite;
+}
+
+.card-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #0f151d, #0a0e14);
+}
+
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+
+/* ---------- Controls ---------- */
+
+.btn-primary {
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--glow-green);
+  transition: box-shadow 200ms ease, transform 200ms ease, background-color 200ms ease;
+}
+
+.btn-primary:hover {
+  background: #5ff09c;
+  box-shadow: 0 0 0 1px rgba(61, 220, 132, 0.5), 0 14px 50px rgba(61, 220, 132, 0.4);
+}
+
+.btn-secondary {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.pill {
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(238, 242, 246, 0.8);
+}
+
+/* Small uppercase section label: "01 — About me" */
+.eyebrow {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 220, 132, 0.3);
+  background: rgba(61, 220, 132, 0.08);
+  padding: 0.3rem 0.8rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.eyebrow::before {
+  content: "";
+  height: 6px;
+  width: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.accent-word {
+  background: linear-gradient(90deg, #3ddc84 0%, #7ee8b0 40%, #6aa8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient {
+  background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.55) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ring-glow {
+  box-shadow: 0 0 0 1px rgba(61, 220, 132, 0.35), 0 0 30px rgba(61, 220, 132, 0.2);
+}
+
+.live-dot {
+  position: relative;
+  display: inline-block;
+  height: 8px;
+  width: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Big outlined background word behind sections. */
+.ghost-word {
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Marquee ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee,
+  .marquee-reverse,
+  .card-glow::before,
+  .live-dot::after {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+.marquee {
+  animation: marquee 28s linear infinite;
+}
+
+.marquee-reverse {
+  animation: marquee 34s linear infinite reverse;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-33.333%);
+  }
+}
+
+.hero-surface {
+  position: relative;
+  overflow: hidden;
+  border-radius: 32px;
+  background:
+    radial-gradient(800px 400px at 15% 0%, rgba(61, 220, 132, 0.18), transparent 60%),
+    radial-gradient(700px 400px at 100% 100%, rgba(106, 168, 255, 0.16), transparent 60%),
+    linear-gradient(180deg, rgba(14, 20, 28, 0.9), rgba(8, 11, 16, 0.9));
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+.hero-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at 30% 30%, black 10%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-surface::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -40%;
+  height: 80%;
+  width: 60%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(61, 220, 132, 0.18), transparent 60%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.animate-fade-up {
+  animation: fade-up 700ms ease both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+  .card,
+  .card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* --- Android themed lightweight motion --- */
+.btn-primary,
+.btn-secondary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after,
+.btn-secondary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.45), transparent 55%);
+  transform: scale(0.2);
+  opacity: 0;
+}
+
+.btn-primary:active::after,
+.btn-secondary:active::after {
+  animation: ripple 520ms ease-out both;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.2);
+    opacity: 0.0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+.android-robot .android-robot-wave {
+  transform-origin: 206px 118px;
+  animation: android-wave 3.8s ease-in-out infinite;
+}
+
+.android-robot .android-robot-eyes {
+  transform-origin: 120px 82px;
+  animation: android-blink 4.6s steps(1, end) infinite;
+}
+
+.android-robot .android-robot-ant {
+  transform-origin: 120px 20px;
+  animation: android-ant 2.8s ease-in-out infinite;
+}
+
+@keyframes android-wave {
+  0%,
+  65%,
+  100% {
+    transform: rotate(0deg) translateZ(0);
+  }
+  72% {
+    transform: rotate(-8deg) translateZ(0);
+  }
+  78% {
+    transform: rotate(10deg) translateZ(0);
+  }
+  86% {
+    transform: rotate(-6deg) translateZ(0);
+  }
+}
+
+@keyframes android-blink {
+  0%,
+  47%,
+  100% {
+    transform: scaleY(1);
+  }
+  49% {
+    transform: scaleY(0.12);
+  }
+  51% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes android-ant {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+.floaty {
+  animation: floaty 6s ease-in-out infinite;
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.phone-ui-screens {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.phone-ui-screens > div {
+  position: absolute;
+  inset: 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.phone-ui-screens .screen-a {
+  transform: translateX(0%);
+  animation: phone-screens 5.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.phone-ui-screens .screen-b {
+  transform: translateX(108%);
+  animation: phone-screens 5.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  animation-delay: 2.6s;
+}
+
+@keyframes phone-screens {
+  0% {
+    opacity: 0;
+    transform: translateX(108%);
+  }
+  16% {
+    opacity: 1;
+    transform: translateX(0%);
+  }
+  56% {
+    opacity: 1;
+    transform: translateX(0%);
+  }
+  74% {
+    opacity: 0;
+    transform: translateX(-108%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-108%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary:active::after,
+  .btn-secondary:active::after,
+  .android-robot .android-robot-wave,
+  .android-robot .android-robot-eyes,
+  .android-robot .android-robot-ant,
+  .floaty,
+  .phone-ui-screens .screen-a,
+  .phone-ui-screens .screen-b {
+    animation: none !important;
+  }
+}
+
+/* ================================================================== */
+/* Journey scroll-story                                                */
+/* ================================================================== */
+
+.font-serif {
+  font-family: var(--font-serif), "Iowan Old Style", Georgia, serif;
+}
+
+.journey {
+  --city: #0d1030;
+  --night: 1;
+}
+
+.journey-sky {
+  --sky-top: #070b1f;
+  --sky-bottom: #1b1a46;
+  --night: 1;
+  --sun-x: 10%;
+  --sun-y: 72%;
+  --sun-o: 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+}
+
+.journey-city {
+  color: var(--city);
+  transition: color 300ms linear;
+}
+
+.journey-city .skyline-windows {
+  fill: #ffd66b;
+  opacity: var(--night);
+}
+
+.journey-city .skyline-lens,
+.journey-city .skyline-gap {
+  fill: #ffd66b;
+  opacity: calc(0.25 + var(--night) * 0.6);
+}
+
+.journey-city .skyline-screen {
+  fill: #4285f4;
+  opacity: calc(0.35 + var(--night) * 0.5);
+}
+
+.journey-star {
+  animation: journey-twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes journey-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.journey-cloud {
+  left: -260px;
+  animation: journey-drift 90s linear infinite;
+}
+
+@keyframes journey-drift {
+  to {
+    transform: translateX(calc(100vw + 520px));
+  }
+}
+
+/* Little firework bursts in the hero. */
+.journey-burst {
+  width: 90px;
+  height: 90px;
+  border-radius: 999px;
+  background: radial-gradient(circle, currentColor 0 2px, transparent 3px) 0 0 / 18px 18px;
+  -webkit-mask: radial-gradient(circle, black 0%, transparent 70%);
+  mask: radial-gradient(circle, black 0%, transparent 70%);
+  opacity: 0;
+  animation: journey-burst 3.2s ease-out infinite;
+}
+
+@keyframes journey-burst {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* Pops in when the chapter changes, then fades so it doesn't hide the scene. */
+.journey-bubble {
+  animation:
+    journey-pop 380ms cubic-bezier(0.2, 1.4, 0.4, 1) both,
+    journey-bubble-out 600ms ease 6s forwards;
+  transform-origin: bottom right;
+}
+
+@keyframes journey-bubble-out {
+  to {
+    opacity: 0;
+    transform: scale(0.9) translateY(6px);
+  }
+}
+
+@keyframes journey-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.journey-guide {
+  animation: journey-bob 3s ease-in-out infinite;
+}
+
+.journey-guide .guide-wave {
+  transform-origin: 10px 70px;
+  animation: android-wave 3.8s ease-in-out infinite;
+}
+
+.journey-guide .guide-eyes {
+  transform-origin: 60px 46px;
+  animation: android-blink 4.6s steps(1, end) infinite;
+}
+
+@keyframes journey-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-star,
+  .journey-cloud,
+  .journey-burst,
+  .journey-bubble,
+  .journey-guide,
+  .journey-guide .guide-wave,
+  .journey-guide .guide-eyes {
+    animation: none !important;
+  }
+  .journey-burst {
+    opacity: 0;
+  }
+}
+
+/* Taped polaroids in journey cards */
+.polaroid {
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 350ms ease;
+}
+
+.polaroid:hover {
+  transform: rotate(0deg) translateY(-4px) scale(1.02);
+  z-index: 1;
+}
+
+/* Hero cutout gently "breathes" so it feels part of the scene */
+.hero-cutout {
+  animation: hero-cutout-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both 200ms;
+}
+
+@keyframes hero-cutout-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .polaroid,
+  .polaroid:hover {
+    transition: none;
+  }
+  .hero-cutout {
+    animation: none;
+  }
+}
+
+/* ================================================================== */
+/* Animated landmark scenes (Berlin / Bengaluru chapters)              */
+/* Day tones blend toward the night city colour via --night.           */
+/* ================================================================== */
+
+.scene {
+  --n: calc(var(--night, 0) * 78%);
+  --stone: color-mix(in srgb, #f2e2c2, var(--city) var(--n));
+  --stone-shade: color-mix(in srgb, #d9bf92, var(--city) var(--n));
+  --stone-deep: color-mix(in srgb, #8a6d4a, var(--city) var(--n));
+  --concrete: color-mix(in srgb, #e6e2da, var(--city) var(--n));
+  --steel: color-mix(in srgb, #c9d3de, var(--city) var(--n));
+  --steel-dark: color-mix(in srgb, #6b7686, var(--city) var(--n));
+  --copper: color-mix(in srgb, #6fae98, var(--city) var(--n));
+  --copper-dark: color-mix(in srgb, #3f7f6a, var(--city) var(--n));
+  --gold: color-mix(in srgb, #f2c14e, var(--city) calc(var(--night, 0) * 40%));
+  --brick: color-mix(in srgb, #b9573f, var(--city) var(--n));
+  --brick-dark: color-mix(in srgb, #8a3a2a, var(--city) var(--n));
+  --palace: color-mix(in srgb, #eadfca, var(--city) var(--n));
+  --palace-roof: color-mix(in srgb, #5f6b7a, var(--city) var(--n));
+  --glass: color-mix(in srgb, rgba(190, 228, 255, 0.55), var(--city) var(--n));
+  --glass-solid: color-mix(in srgb, #8fb8d8, var(--city) var(--n));
+  --wall: color-mix(in srgb, #ece8df, var(--city) var(--n));
+  --wall-seam: color-mix(in srgb, #bdb6a8, var(--city) var(--n));
+  --water: color-mix(in srgb, #5b93c9, var(--city) calc(var(--night, 0) * 85%));
+  --shine: rgba(255, 255, 255, 0.45);
+  --hull: color-mix(in srgb, #ffffff, var(--city) var(--n));
+  --boat-top: color-mix(in srgb, #2f5d8a, var(--city) var(--n));
+  --road: color-mix(in srgb, #3a3f4b, #0b0d18 calc(var(--night, 0) * 70%));
+  --road-line: rgba(255, 240, 200, 0.7);
+  --leaf: color-mix(in srgb, #4caf6a, var(--city) var(--n));
+  --leaf-2: color-mix(in srgb, #3b9257, var(--city) var(--n));
+  --trunk: color-mix(in srgb, #6b4a2f, var(--city) var(--n));
+  --far: color-mix(in srgb, var(--city) 55%, transparent);
+  --bird: color-mix(in srgb, #1e2433, #e6ecff calc(var(--night, 0) * 100%));
+}
+
+.scene .scene-lit,
+.scene .scene-train-window {
+  fill: #ffd66b;
+  opacity: calc(0.15 + var(--night, 0) * 0.85);
+}
+
+.scene .scene-glow {
+  fill: #ffd66b;
+  opacity: calc(var(--night, 0) * 0.55);
+  filter: blur(6px);
+}
+
+.scene .scene-headlight {
+  fill: #fff6c8;
+  opacity: calc(0.4 + var(--night, 0) * 0.6);
+}
+
+.scene .scene-mural {
+  opacity: calc(1 - var(--night, 0) * 0.55);
+}
+
+.scene * {
+  transform-box: view-box;
+}
+
+.scene-blink {
+  animation: scene-blink 1.4s steps(1, end) infinite;
+}
+
+@keyframes scene-blink {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.scene-ubahn {
+  animation: scene-ubahn 7s linear infinite;
+}
+
+@keyframes scene-ubahn {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(440px);
+  }
+}
+
+.scene-metro {
+  animation: scene-metro 16s linear infinite;
+}
+
+@keyframes scene-metro {
+  from {
+    transform: translateX(-320px);
+  }
+  to {
+    transform: translateX(1560px);
+  }
+}
+
+.scene-auto {
+  animation: scene-auto 22s linear infinite;
+}
+
+@keyframes scene-auto {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(1520px);
+  }
+}
+
+.scene-auto-rev {
+  animation: scene-auto-rev 26s linear infinite;
+}
+
+@keyframes scene-auto-rev {
+  from {
+    transform: translateX(1520px) translateY(-6px) scaleX(-1);
+  }
+  to {
+    transform: translateX(-80px) translateY(-6px) scaleX(-1);
+  }
+}
+
+.scene-boat {
+  animation: scene-boat 46s ease-in-out infinite alternate;
+}
+
+.scene-boat-2 {
+  animation: scene-boat 60s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes scene-boat {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(900px);
+  }
+}
+
+.scene-shimmer {
+  animation: scene-shimmer 6s ease-in-out infinite alternate;
+}
+
+@keyframes scene-shimmer {
+  from {
+    transform: translateX(0);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(40px);
+    opacity: 1;
+  }
+}
+
+.scene-birds {
+  animation: scene-birds 38s linear infinite;
+}
+
+@keyframes scene-birds {
+  from {
+    transform: translate(-80px, 0);
+  }
+  50% {
+    transform: translate(720px, -18px);
+  }
+  to {
+    transform: translate(1520px, 6px);
+  }
+}
+
+.scene-bird {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-flap 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes scene-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0.4);
+  }
+}
+
+.scene-flag {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: scene-flag 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes scene-flag {
+  from {
+    transform: skewY(-4deg) scaleX(1);
+  }
+  to {
+    transform: skewY(5deg) scaleX(0.9);
+  }
+}
+
+.scene-kite {
+  transform-box: fill-box;
+  transform-origin: 80% 100%;
+  animation: scene-kite 4s ease-in-out infinite alternate;
+}
+
+@keyframes scene-kite {
+  from {
+    transform: rotate(-4deg) translateY(0);
+  }
+  to {
+    transform: rotate(5deg) translateY(-10px);
+  }
+}
+
+.scene-tree {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: scene-sway 5s ease-in-out infinite alternate;
+}
+
+@keyframes scene-sway {
+  from {
+    rotate: -1.5deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-blink,
+  .scene-ubahn,
+  .scene-metro,
+  .scene-auto,
+  .scene-auto-rev,
+  .scene-boat,
+  .scene-boat-2,
+  .scene-shimmer,
+  .scene-birds,
+  .scene-bird,
+  .scene-flag,
+  .scene-kite,
+  .scene-tree {
+    animation: none !important;
+  }
+}
+
+/* ---- Bengaluru street life ---- */
+
+.scene-bus {
+  animation: scene-bus 30s linear infinite;
+  animation-delay: -6s;
+}
+
+@keyframes scene-bus {
+  from {
+    transform: translateX(-220px) translateY(-4px);
+  }
+  to {
+    transform: translateX(1560px) translateY(-4px);
+  }
+}
+
+.scene-led {
+  animation: scene-led 9s linear infinite;
+}
+
+@keyframes scene-led {
+  from {
+    transform: translateX(170px);
+  }
+  to {
+    transform: translateX(-300px);
+  }
+}
+
+.scene-honk {
+  transform-box: fill-box;
+  transform-origin: 20% 100%;
+  animation: scene-honk 5s ease-out infinite;
+}
+
+@keyframes scene-honk {
+  0%,
+  62% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  72%,
+  86% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.scene-scooter {
+  animation: scene-scooter 14s linear infinite;
+}
+
+@keyframes scene-scooter {
+  from {
+    transform: translateX(-80px) translateY(2px);
+  }
+  to {
+    transform: translateX(1520px) translateY(2px);
+  }
+}
+
+.scene .scene-sig {
+  opacity: 0.18;
+}
+
+.scene-sig-r {
+  fill: #ff3b30;
+  animation: scene-sig-r 9s steps(1, end) infinite;
+}
+
+.scene-sig-a {
+  fill: #ffb000;
+  animation: scene-sig-a 9s steps(1, end) infinite;
+}
+
+.scene-sig-g {
+  fill: #2fd06b;
+  animation: scene-sig-g 9s steps(1, end) infinite;
+}
+
+@keyframes scene-sig-r {
+  0% { opacity: 1; }
+  45% { opacity: 0.18; }
+}
+
+@keyframes scene-sig-g {
+  0% { opacity: 0.18; }
+  45% { opacity: 1; }
+  85% { opacity: 0.18; }
+}
+
+@keyframes scene-sig-a {
+  0% { opacity: 0.18; }
+  85% { opacity: 1; }
+}
+
+.scene-steam {
+  animation: scene-steam 2.4s ease-out infinite;
+}
+
+@keyframes scene-steam {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+
+.scene-petal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-petal 8s linear infinite;
+}
+
+@keyframes scene-petal {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(26px, 70px) rotate(180deg);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(10px, 134px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.scene-canopy {
+  transform-box: fill-box;
+  transform-origin: 40% 100%;
+  animation: scene-sway 6s ease-in-out infinite alternate;
+}
+
+.scene .scene-blossom {
+  opacity: calc(1 - var(--night, 0) * 0.45);
+}
+
+/* Cinematic letterbox intro for a chapter */
+.journey-letterbox {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+}
+
+.journey-letterbox::before,
+.journey-letterbox::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  background: #000;
+}
+
+.journey-letterbox::before {
+  top: 0;
+  animation: letterbox-top 2.8s cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+
+.journey-letterbox::after {
+  bottom: 0;
+  animation: letterbox-bottom 2.8s cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+
+@keyframes letterbox-top {
+  0% { transform: translateY(-100%); }
+  18%, 80% { transform: translateY(0); }
+  100% { transform: translateY(-100%); }
+}
+
+@keyframes letterbox-bottom {
+  0% { transform: translateY(100%); }
+  18%, 80% { transform: translateY(0); }
+  100% { transform: translateY(100%); }
+}
+
+.journey-letterbox-caption {
+  position: absolute;
+  left: 6vw;
+  bottom: calc(11vh + 22px);
+  color: #fff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+  animation: letterbox-caption 2.8s ease both;
+}
+
+@keyframes letterbox-caption {
+  0%, 15% { opacity: 0; transform: translateY(10px); }
+  28%, 78% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-bus,
+  .scene-led,
+  .scene-honk,
+  .scene-scooter,
+  .scene-sig-r,
+  .scene-sig-a,
+  .scene-sig-g,
+  .scene-steam,
+  .scene-petal,
+  .scene-canopy {
+    animation: none !important;
+  }
+  .journey-letterbox {
+    display: none;
+  }
+}
+
+/* ---- Chapter decor: badge, stickers, ghost word ---- */
+
+.decor-swing {
+  transform-origin: top center;
+  animation: decor-swing 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes decor-swing {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+.decor-bob {
+  animation: decor-bob 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes decor-bob {
+  from {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  to {
+    transform: translateY(-12px) rotate(calc(var(--tilt, 0deg) * -0.6));
+  }
+}
+
+.decor-ghost {
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.14);
+}
+
+/* Scroll-driven parts: only where the browser supports view timelines. */
+@supports (animation-timeline: view()) {
+  .decor-drop {
+    animation: decor-drop linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+
+  @keyframes decor-drop {
+    from {
+      transform: translateY(-70%);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .decor-par {
+    animation: decor-par linear both;
+    animation-timeline: view();
+  }
+
+  @keyframes decor-par {
+    from {
+      transform: translateY(calc(var(--speed, 1) * 90px));
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    to {
+      transform: translateY(calc(var(--speed, 1) * -90px));
+    }
+  }
+
+  .decor-ghost {
+    animation: decor-ghost linear both;
+    animation-timeline: view();
+  }
+
+  @keyframes decor-ghost {
+    from {
+      transform: translateX(10%);
+    }
+    to {
+      transform: translateX(-10%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decor-swing,
+  .decor-bob,
+  .decor-drop,
+  .decor-par,
+  .decor-ghost {
+    animation: none !important;
+  }
+}
+
+/* Horizontal media strip in wide chapter cards */
+.media-strip {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, 0.25) transparent;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
+}
+
+.media-strip::-webkit-scrollbar {
+  height: 6px;
+}
+
+.media-strip::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.25);
+  border-radius: 999px;
+}
+
+/* Gentle wave for the flag next to a chapter title */
+.flag-wave {
+  transform-origin: left center;
+  animation: flag-wave 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes flag-wave {
+  from {
+    transform: skewY(-3deg) scaleX(1);
+  }
+  to {
+    transform: skewY(3deg) scaleX(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flag-wave {
+    animation: none;
+  }
+}
+
+/* Travel flags under the header: pop in one by one, then bob like a wave */
+.travel-flag {
+  animation:
+    travel-pop 520ms cubic-bezier(0.2, 1.5, 0.4, 1) both,
+    travel-bob 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes travel-pop {
+  from {
+    scale: 0.2;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+@keyframes travel-bob {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -4px;
+  }
+}
+
+.travel-plane {
+  animation: travel-plane 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes travel-plane {
+  from {
+    translate: 0 1px;
+    rotate: -4deg;
+  }
+  to {
+    translate: 3px -2px;
+    rotate: 4deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .travel-flag,
+  .travel-plane {
+    animation: none;
+  }
+}
+
+/* ---- Chandigarh / Jalandhar scenes ---- */
+
+.scene {
+  --hill: color-mix(in srgb, #7fa38a, var(--city) calc(var(--night, 0) * 70% + 20%));
+  --hill-2: color-mix(in srgb, #5f8a6c, var(--city) calc(var(--night, 0) * 70% + 15%));
+  --concrete-shade: color-mix(in srgb, #b8b2a6, var(--city) var(--n));
+  --rock: color-mix(in srgb, #9c8b78, var(--city) var(--n));
+  --temple: color-mix(in srgb, #f6efe3, var(--city) var(--n));
+  --temple-shade: color-mix(in srgb, #e0caa4, var(--city) var(--n));
+  --gold-dark: color-mix(in srgb, #c8932b, var(--city) calc(var(--night, 0) * 40%));
+  --wheat: color-mix(in srgb, #d9b44a, var(--city) var(--n));
+  --mustard: color-mix(in srgb, #9bb53a, var(--city) var(--n));
+}
+
+.scene-open-hand {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: open-hand 9s ease-in-out infinite;
+}
+
+@keyframes open-hand {
+  0%,
+  100% {
+    transform: scaleX(1) rotate(0deg);
+  }
+  30% {
+    transform: scaleX(0.35) rotate(-4deg);
+  }
+  50% {
+    transform: scaleX(-1) rotate(0deg);
+  }
+  75% {
+    transform: scaleX(-0.4) rotate(3deg);
+  }
+}
+
+.scene-swan {
+  animation: swan-drift 40s ease-in-out infinite alternate;
+}
+
+.scene-swan-2 {
+  animation: swan-drift 52s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes swan-drift {
+  0% {
+    transform: translate(-80px, 0);
+  }
+  25% {
+    transform: translate(120px, -2px);
+  }
+  50% {
+    transform: translate(320px, 1px);
+  }
+  75% {
+    transform: translate(520px, -2px);
+  }
+  100% {
+    transform: translate(700px, 0);
+  }
+}
+
+.scene-cyclist {
+  animation: cyclist 24s linear infinite;
+}
+
+@keyframes cyclist {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(1520px);
+  }
+}
+
+.scene .scene-waterfall {
+  fill: rgba(190, 228, 255, 0.85);
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 2;
+  stroke-dasharray: 6 8;
+  animation: waterfall 0.8s linear infinite;
+}
+
+@keyframes waterfall {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.scene-tractor {
+  animation: tractor 30s linear infinite;
+  animation-delay: -8s;
+}
+
+@keyframes tractor {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(1520px);
+  }
+}
+
+.scene-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit 7s ease-in-out infinite alternate;
+}
+
+@keyframes orbit {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+.scene-field {
+  animation: field-sway 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes field-sway {
+  from {
+    transform: skewX(-4deg);
+  }
+  to {
+    transform: skewX(4deg);
+  }
+}
+
+.scene-bat {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: bat-swing 2.6s ease-in-out infinite;
+}
+
+@keyframes bat-swing {
+  0%,
+  55%,
+  100% {
+    transform: rotate(30deg);
+  }
+  65% {
+    transform: rotate(-70deg);
+  }
+  80% {
+    transform: rotate(30deg);
+  }
+}
+
+.scene-ball {
+  animation: ball-flight 2.6s ease-in-out infinite;
+}
+
+@keyframes ball-flight {
+  0% {
+    transform: translate(0, 0);
+  }
+  60% {
+    transform: translate(-30px, -6px);
+  }
+  66% {
+    transform: translate(-34px, -8px);
+  }
+  85% {
+    transform: translate(120px, -90px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(220px, -40px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-open-hand,
+  .scene-swan,
+  .scene-swan-2,
+  .scene-cyclist,
+  .scene .scene-waterfall,
+  .scene-tractor,
+  .scene-orbit,
+  .scene-field,
+  .scene-bat,
+  .scene-ball {
+    animation: none !important;
+  }
+}
+
+/* Skills page: logos orbiting the photo mark */
+.orbit-ring {
+  animation: orbit-spin 60s linear infinite;
+}
+
+.orbit-ring-reverse {
+  animation-duration: 90s;
+  animation-direction: reverse;
+}
+
+.orbit-item {
+  transform: rotate(var(--a)) translateX(var(--r));
+}
+
+.orbit-upright {
+  rotate: calc(-1 * var(--a));
+  animation: orbit-upright 60s linear infinite;
+}
+
+.orbit-ring-reverse .orbit-upright {
+  animation-duration: 90s;
+  animation-direction: reverse;
+}
+
+@keyframes orbit-spin {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes orbit-upright {
+  from {
+    rotate: calc(-1 * var(--a));
+  }
+  to {
+    rotate: calc(-1 * var(--a) - 360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring,
+  .orbit-upright {
+    animation: none;
+  }
+}
+
+/* Activities page: cards and stat tiles rise in */
+.activity-in,
+.activity-stat {
+  animation: activity-in 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes activity-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activity-in,
+  .activity-stat {
+    animation: none;
+  }
+}
+
+/* ---------- Travel stories ---------- */
+.story-ring {
+  background: conic-gradient(from 0deg, #f9ce34, #ee2a7b, #6228d7, #f9ce34);
+  animation: story-ring-spin 6s linear infinite;
+}
+.story-ring > span:first-child { animation: story-ring-spin 6s linear infinite reverse; }
+.story-ring-seen { background: #cbd5e1; animation: none; }
+.story-ring-seen > span:first-child { animation: none; }
+@keyframes story-ring-spin { to { rotate: 360deg; } }
+
+.story-progress { width: 0; animation-name: story-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes story-progress { to { width: 100%; } }
+
+.story-kenburns { animation: story-kenburns 6s ease-out forwards; }
+@keyframes story-kenburns { from { scale: 1; } to { scale: 1.12; } }
+
+.story-caption { animation: story-caption 600ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes story-caption { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+
+.quiz-shake { animation: quiz-shake 400ms ease; }
+@keyframes quiz-shake { 0%,100% { translate: 0 0; } 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-ring, .story-ring > span:first-child, .story-kenburns, .story-caption, .quiz-shake { animation: none; }
+}
+
+/* ---------- Lanyard wall ---------- */
+.lanyard {
+  transform-origin: 50% 0;
+  animation: lanyard-swing 4.5s ease-in-out infinite;
+}
+.lanyard:hover,
+.lanyard:focus-visible {
+  animation-duration: 1.4s;
+}
+@keyframes lanyard-swing {
+  0%, 100% { rotate: var(--swing, 2deg); }
+  50% { rotate: calc(var(--swing, 2deg) * -1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lanyard { animation: none; }
+}
