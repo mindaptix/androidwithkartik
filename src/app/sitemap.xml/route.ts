@@ -1,7 +1,7 @@
 import { getAllPosts } from "@/lib/blog";
 import { siteConfig } from "@/lib/site";
 
-const staticRoutes = ["/", "/biography", "/skills", "/activities", "/organization", "/education", "/work", "/travels", "/blog"];
+const staticRoutes = ["/", "/biography", "/skills", "/activities", "/organization", "/education", "/work", "/travels", "/blog", "/contact"];
 
 export async function GET() {
   const posts = getAllPosts();

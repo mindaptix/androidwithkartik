@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Container } from "@/components/Container";
-import { profile } from "@/data/profile";
 import { BrandLogo } from "@/components/BrandLogo";
 
 const nav = [
@@ -34,12 +33,12 @@ export function SiteHeader() {
           </nav>
 
           <div className="hidden items-center gap-3 xl:flex">
-            <a
-              href={`mailto:${profile.email}`}
+            <Link
+              href="/contact"
               className="btn-primary inline-flex h-10 items-center justify-center gap-2 px-5 text-sm font-semibold transition-transform active:translate-y-[1px]"
             >
               Let’s talk <span aria-hidden>→</span>
-            </a>
+            </Link>
           </div>
 
           <div className="xl:hidden">
@@ -57,12 +56,12 @@ export function SiteHeader() {
                     {item.label}
                   </Link>
                 ))}
-                <a
-                  href={`mailto:${profile.email}`}
+                <Link
+                  href="/contact"
                   className="mt-1 block rounded-xl bg-[var(--accent)] px-3 py-2 text-sm font-semibold text-[var(--accent-ink)]"
                 >
                   Contact
-                </a>
+                </Link>
               </div>
             </details>
           </div>

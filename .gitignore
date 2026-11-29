@@ -43,3 +43,4 @@ next-env.d.ts
 # local only — backups (old resume, old pages) and Claude settings
 /.backup/
 /.claude/
+!.env.example

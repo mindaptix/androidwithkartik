@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { AppInfo, JourneyChapter, JourneyPhoto } from "@/data/journey";
 import { CitySkyline } from "@/components/journey/Skylines";
@@ -631,12 +632,12 @@ export function JourneyStory({
             >
               Walk through the journey ↓
             </a>
-            <a
-              href={`mailto:${email}`}
+            <Link
+              href="/contact"
               className="inline-flex h-12 items-center rounded-full border border-white/30 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
               Let’s talk →
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -739,8 +740,8 @@ export function JourneyStory({
             <span className="font-serif font-normal italic text-[#7ee8b0]">next.</span>
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-lg text-white/70">
-            Remote Senior Android Engineer for teams in London, the UK and the USA. Kotlin, Compose,
-            video and performance.
+            Senior Android Engineer — Kotlin, Compose, video and performance. Roles, talks, mentoring
+            or just a hello.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a

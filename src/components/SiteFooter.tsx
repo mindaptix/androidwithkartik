@@ -12,6 +12,7 @@ const nav = [
   { href: "/work", label: "My Work" },
   { href: "/travels", label: "Travels" },
   { href: "/blog", label: "Blog" },
+  { href: "/contact", label: "Contact" },
 ] as const;
 
 export function SiteFooter() {
