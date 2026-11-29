@@ -211,7 +211,6 @@ function AppChips({ apps }: { apps: AppInfo[] }) {
 
 const TILT = [-2.2, 1.6, -1.2, 2.4, -1.8];
 const TAPE = ["#ffe58a", "#bfe3ff", "#ffc8d8", "#c9f2d6"];
-const STRIP_H = 300; // px height of every item in the media strip
 
 type MediaItem =
   | { kind: "phone"; src: string; alt: string; aspect: string; app: string }
@@ -263,7 +262,8 @@ function MediaStrip({ items, color }: { items: MediaItem[]; color: string }) {
   const overflow = !(edges.start && edges.end);
 
   return (
-    <div className="relative min-w-0">
+    // --strip-h: height of every item in the strip (bigger on desktop, where it has its own column).
+    <div className="relative min-w-0 [--strip-h:270px] md:[--strip-h:360px] xl:[--strip-h:400px]">
       <div
         ref={ref}
         className="media-strip -mx-2 flex snap-x snap-mandatory scroll-px-3 items-center gap-5 overflow-x-auto px-3 pb-5 pt-5"
@@ -279,16 +279,16 @@ function MediaStrip({ items, color }: { items: MediaItem[]; color: string }) {
               >
                 <div
                   className="relative overflow-hidden rounded-[19px] bg-slate-800"
-                  style={{ height: STRIP_H - 12, aspectRatio: it.aspect }}
+                  style={{ height: "calc(var(--strip-h) - 12px)", aspectRatio: it.aspect }}
                 >
-                  <Image src={it.src} alt={it.alt} fill sizes="200px" className="object-cover object-top" />
+                  <Image src={it.src} alt={it.alt} fill sizes="240px" className="object-cover object-top" />
                 </div>
                 <figcaption className="sr-only">{it.app}</figcaption>
               </figure>
             );
           }
           const p = it.photo;
-          const w = p.landscape ? 380 : 220;
+          const w = p.landscape ? "calc(var(--strip-h) * 1.35)" : "calc(var(--strip-h) * 0.72)";
           return (
             <figure
               key={p.src}
@@ -300,19 +300,19 @@ function MediaStrip({ items, color }: { items: MediaItem[]; color: string }) {
                 className="absolute -top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 rotate-[-3deg] opacity-80 shadow-sm"
                 style={{ background: TAPE[i % TAPE.length] }}
               />
-              <div className="relative overflow-hidden bg-slate-200" style={{ height: STRIP_H - 44 }}>
+              <div className="relative overflow-hidden bg-slate-200" style={{ height: "calc(var(--strip-h) - 44px)" }}>
                 <Image
                   src={p.src}
                   alt={p.alt}
                   fill
                   quality={90}
-                  sizes={`${w}px`}
+                  sizes={p.landscape ? "540px" : "290px"}
                   className="object-cover transition-transform duration-700 hover:scale-105"
                   style={p.objectPosition ? { objectPosition: p.objectPosition } : undefined}
                 />
               </div>
               {p.caption ? (
-                <figcaption className="truncate px-1 pb-1 pt-1.5 font-serif text-[15px] italic text-slate-700">
+                <figcaption className="truncate px-1 pb-1 pt-1.5 font-serif text-[14px] italic text-slate-700">
                   {p.caption}
                   {i === 0 ? <span style={{ color }}> ✦</span> : null}
                 </figcaption>
@@ -383,9 +383,6 @@ function Flag({ country }: { country: "de" | "in" | "gb" }) {
 
 function ChapterCard({ ch, index }: { ch: JourneyChapter; index: number }) {
   const color = ACCENT[ch.accent];
-  const media = mediaFor(ch);
-  const wide = media.length > 0;
-
   const text = (
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -403,7 +400,7 @@ function ChapterCard({ ch, index }: { ch: JourneyChapter; index: number }) {
         </span>
       </div>
 
-      <h2 className="mt-5 text-balance font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl">
+      <h2 className="mt-4 text-balance font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-[2.75rem]">
         {ch.title.lead}{" "}
         <span className="font-serif text-[1.1em] font-normal italic" style={{ color }}>
           {ch.title.accent}
@@ -447,15 +444,8 @@ function ChapterCard({ ch, index }: { ch: JourneyChapter; index: number }) {
   );
 
   return (
-    <div className="relative rounded-[28px] border border-white/60 bg-white/85 p-6 text-slate-900 shadow-[0_30px_80px_rgba(15,20,50,0.25)] backdrop-blur-md sm:p-8">
-      {wide ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-10">
-          {text}
-          <MediaStrip items={media} color={color} />
-        </div>
-      ) : (
-        text
-      )}
+    <div className="relative rounded-[28px] border border-white/60 bg-white/90 p-6 text-slate-900 shadow-[0_30px_80px_rgba(15,20,50,0.25)] backdrop-blur-md sm:p-7">
+      {text}
     </div>
   );
 }
@@ -689,42 +679,45 @@ export function JourneyStory({
 
       {/* ---------------- Chapters ---------------- */}
       {chapters.map((ch, i) => {
-        const scene = (["berlin", "bengaluru", "chandigarh", "jalandhar"] as const).find((n) => n === ch.skyline) ?? null;
-        const wide = mediaFor(ch).length > 0;
+        const scene = ch.scene ?? (["berlin", "bengaluru", "chandigarh", "jalandhar"] as const).find((n) => n === ch.skyline) ?? null;
+        const right = i % 2 === 1;
+        const media = mediaFor(ch);
+        // Like a stage set: the city fills the lower part of the screen and the card sits on top of it,
+        // alternating left and right, so the place and the story are always seen together.
+        const cityH = scene ? "h-[max(36vw,260px)] md:h-[min(60vh,max(34vw,300px))]" : "h-[30vh] md:h-[min(46vh,30vw)]";
         return (
           <section
             key={ch.id}
             id={ch.id}
             data-chapter={i}
             className={cn(
-              "relative z-10 flex items-start overflow-hidden pt-20",
-              wide ? "min-h-[80svh]" : "min-h-[95svh]",
-              scene ? "pb-[max(calc(25vw+40px),280px)]" : "pb-[24vh]",
+              "relative z-10 flex min-h-[100svh] items-start overflow-hidden pt-24 md:pb-[24vh] md:pt-[14vh]",
+              scene ? "pb-[max(calc(36vw+24px),280px)]" : "pb-[32vh]",
             )}
           >
-            {ch.decor && !wide ? (
-              <ChapterDecor
-                decor={ch.decor}
-                side={i % 2 === 1 ? "left" : "right"}
-                bottom={scene ? "max(25vw, 240px)" : "28vh"}
-              />
+            {scene ? (
+              <CityScene name={scene} className={cn("pointer-events-none absolute inset-x-0 bottom-0 w-full", cityH)} />
+            ) : (
+              <CitySkyline name={ch.skyline} className={cn("journey-city pointer-events-none absolute inset-x-0 bottom-0 w-full", cityH)} />
+            )}
+            {ch.decor && !media.length ? (
+              <ChapterDecor decor={ch.decor} side={right ? "left" : "right"} bottom={scene ? "min(60vh, max(34vw, 300px))" : "min(46vh, 30vw)"} />
             ) : null}
-            <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6">
-              <Reveal className={cn(wide ? "w-full" : "max-w-xl", !wide && i % 2 === 1 && "md:ml-auto")}>
+            <div
+              className={cn(
+                "relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 px-4 sm:px-6 md:gap-8",
+                media.length > 0 && (right ? "md:grid-cols-[minmax(0,1fr)_minmax(0,500px)]" : "md:grid-cols-[minmax(0,500px)_minmax(0,1fr)]"),
+              )}
+            >
+              <Reveal className={cn("w-full md:max-w-[500px]", right && "md:ml-auto", media.length > 0 && right && "md:order-2")}>
                 <ChapterCard ch={ch} index={i} />
               </Reveal>
+              {media.length ? (
+                <div className={cn("min-w-0", right && "md:order-1")}>
+                  <MediaStrip items={media} color={ACCENT[ch.accent]} />
+                </div>
+              ) : null}
             </div>
-            {scene ? (
-              <CityScene
-                name={scene}
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-[max(25vw,240px)] w-full"
-              />
-            ) : (
-              <CitySkyline
-                name={ch.skyline}
-                className="journey-city pointer-events-none absolute inset-x-0 bottom-0 h-[28vh] w-full"
-              />
-            )}
           </section>
         );
       })}

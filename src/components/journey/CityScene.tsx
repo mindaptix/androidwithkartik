@@ -260,6 +260,283 @@ function BerlinScene() {
   );
 }
 
+/* ---------------- London ---------------- */
+
+function DoubleDecker() {
+  // Red double-decker, drawn facing right at the origin; moved by the animation.
+  return (
+    <g className="scene-bus">
+      <rect x={0} y={298} width={96} height={48} rx={6} fill="#d62828" />
+      <rect x={0} y={320} width={96} height={4} fill="#a51d1d" />
+      {[0, 1, 2, 3, 4].map((k) => (
+        <rect key={`u${k}`} x={8 + k * 17} y={304} width={13} height={11} rx={2} className="scene-train-window" />
+      ))}
+      {[0, 1, 2, 3].map((k) => (
+        <rect key={`l${k}`} x={8 + k * 17} y={328} width={13} height={11} rx={2} className="scene-train-window" />
+      ))}
+      <rect x={78} y={328} width={12} height={16} rx={1} fill="#7a1414" />
+      <rect x={30} y={299} width={36} height={4} rx={1} fill="#ffd23f" />
+      <circle cx={20} cy={348} r={7} fill="#141414" />
+      <circle cx={76} cy={348} r={7} fill="#141414" />
+      <circle cx={20} cy={348} r={2.5} fill="#9aa4b2" />
+      <circle cx={76} cy={348} r={2.5} fill="#9aa4b2" />
+      <circle cx={96} cy={338} r={3} className="scene-headlight" />
+    </g>
+  );
+}
+
+function BlackCab({ cls, delay = 0 }: { cls: string; delay?: number }) {
+  return (
+    <g className={cls} style={{ animationDelay: `${delay}s` }}>
+      <path d="M0 346 v-14 q0 -6 6 -7 l8 -10 q3 -3 8 -3 h18 q5 0 8 4 l7 9 q7 1 7 8 v13z" fill="#1d1f24" />
+      <rect x={16} y={318} width={10} height={8} rx={1} className="scene-train-window" />
+      <rect x={30} y={318} width={12} height={8} rx={1} className="scene-train-window" />
+      <rect x={22} y={309} width={12} height={4} rx={1} fill="#ffb703" />
+      <circle cx={12} cy={348} r={6} fill="#0d0d0d" />
+      <circle cx={48} cy={348} r={6} fill="#0d0d0d" />
+      <circle cx={12} cy={348} r={2} fill="#9aa4b2" />
+      <circle cx={48} cy={348} r={2} fill="#9aa4b2" />
+      <circle cx={57} cy={336} r={2.5} className="scene-headlight" />
+    </g>
+  );
+}
+
+function PhoneBox({ x }: { x: number }) {
+  return (
+    <g>
+      <rect x={x} y={276} width={22} height={42} rx={2} fill="#c1121f" />
+      <path d={`M${x - 1} 278 q12 -8 24 0z`} fill="#9b0e18" />
+      <rect x={x + 3} y={281} width={16} height={4} fill="#1d1f24" />
+      {[0, 1, 2].map((r) => (
+        <rect key={r} x={x + 4} y={289 + r * 8} width={14} height={6} rx={1} className="scene-train-window" />
+      ))}
+    </g>
+  );
+}
+
+function UnionFlag({ x, y }: { x: number; y: number }) {
+  return (
+    <g className="scene-flag">
+      <rect x={x} y={y} width={30} height={18} fill="#012169" />
+      <path d={`M${x} ${y} L${x + 30} ${y + 18} M${x + 30} ${y} L${x} ${y + 18}`} stroke="#fff" strokeWidth={3.5} />
+      <path d={`M${x} ${y} L${x + 30} ${y + 18} M${x + 30} ${y} L${x} ${y + 18}`} stroke="#C8102E" strokeWidth={1.4} />
+      <path d={`M${x + 15} ${y} V${y + 18} M${x} ${y + 9} H${x + 30}`} stroke="#fff" strokeWidth={5} />
+      <path d={`M${x + 15} ${y} V${y + 18} M${x} ${y + 9} H${x + 30}`} stroke="#C8102E" strokeWidth={3} />
+    </g>
+  );
+}
+
+const EYE = { cx: 196, cy: 148, r: 116 };
+const POD_COLORS = ["#ff5a8a", "#4aa8ff", "#ffd23f", "#3ddc84", "#b08cff", "#ff8c42"];
+
+function LondonScene() {
+  const spokes = Array.from({ length: 16 }, (_, i) => (i * Math.PI * 2) / 16);
+  return (
+    <>
+      <Birds y={64} />
+      <Birds y={110} delay={-14} />
+
+      {/* the Thames (full width, behind the landmarks) */}
+      <rect x={0} y={290} width={W} height={30} fill="var(--water)" />
+      <g className="scene-shimmer">
+        {[60, 260, 470, 690, 880, 1060, 1260].map((x, i) => (
+          <rect key={x} x={x} y={296 + (i % 3) * 7} width={50} height={2} rx={1} fill="var(--shine)" />
+        ))}
+      </g>
+
+      {/* Landmarks are drawn a little smaller and pulled to the middle, so the
+          London Eye and Tower Bridge stay on screen when the edges are cropped. */}
+      <g transform="translate(720 300) scale(0.8) translate(-720 -300)">
+
+      {/* far city */}
+      <g fill="var(--far)">
+        {[
+          [300, 226, 70], [640, 214, 80], [700, 236, 60], [900, 200, 40], [1100, 220, 60], [1380, 210, 60],
+        ].map(([x, y, w]) => (
+          <rect key={x} x={x} y={y} width={w} height={H - y} />
+        ))}
+      </g>
+
+      {/* The Shard */}
+      <g>
+        <polygon points="1000,290 1046,34 1092,290" fill="var(--glass-solid)" />
+        <polygon points="1046,34 1092,290 1052,290" fill="var(--steel)" opacity={0.55} />
+        <path d="M1040 42 l6 -14 l6 14" stroke="var(--steel-dark)" strokeWidth={2} fill="none" />
+        <LitWindows x={1018} y={150} cols={5} rows={7} dx={12} dy={18} w={4} h={6} />
+        <circle cx={1046} cy={30} r={3} fill="#ff3b30" className="scene-blink" />
+      </g>
+
+      {/* the Gherkin */}
+      <g>
+        <path d="M914 290 q-26 -70 0 -150 q12 -22 24 0 q26 80 0 150z" fill="var(--glass-solid)" />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <path key={i} d={`M${900 + i * 6} ${290 - i * 4} q20 -60 ${18 - i * 2} -${120 - i * 8}`} stroke="var(--steel-dark)" strokeWidth={1.2} fill="none" opacity={0.6} />
+        ))}
+      </g>
+
+      {/* St Paul's Cathedral */}
+      <g>
+        <rect x={756} y={226} width={132} height={64} fill="var(--stone)" />
+        <rect x={756} y={220} width={132} height={8} fill="var(--stone-shade)" />
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <rect key={i} x={766 + i * 17} y={240} width={7} height={50} fill="var(--stone-shade)" />
+        ))}
+        <rect x={792} y={184} width={60} height={38} fill="var(--stone)" />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <rect key={i} x={796 + i * 12} y={190} width={5} height={30} fill="var(--stone-shade)" />
+        ))}
+        <path d="M786 186 Q822 104 858 186z" fill="var(--steel)" />
+        <path d="M798 186 Q822 124 846 186" fill="none" stroke="var(--steel-dark)" strokeWidth={1.5} opacity={0.6} />
+        <rect x={816} y={116} width={12} height={18} fill="var(--stone)" />
+        <circle cx={822} cy={112} r={5} fill="var(--gold)" />
+        <rect x={821} y={96} width={2} height={14} fill="var(--gold)" />
+        <rect x={817} y={100} width={10} height={2} fill="var(--gold)" />
+        {[748, 872].map((x) => (
+          <g key={x}>
+            <rect x={x} y={196} width={24} height={30} fill="var(--stone)" />
+            <path d={`M${x - 2} 198 Q${x + 12} 170 ${x + 26} 198z`} fill="var(--steel)" />
+          </g>
+        ))}
+        <LitWindows x={770} y={228} cols={7} rows={1} dx={17} h={6} />
+      </g>
+
+      {/* London Eye */}
+      <g>
+        <path d={`M${EYE.cx} ${EYE.cy} L${EYE.cx - 54} 292 M${EYE.cx} ${EYE.cy} L${EYE.cx + 54} 292`} stroke="var(--steel)" strokeWidth={7} strokeLinecap="round" />
+        <g className="scene-eye">
+          <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r} fill="none" stroke="var(--concrete)" strokeWidth={5} />
+          <circle cx={EYE.cx} cy={EYE.cy} r={EYE.r - 10} fill="none" stroke="var(--steel)" strokeWidth={2} />
+          {spokes.map((a, i) => (
+            <line
+              key={i}
+              x1={EYE.cx}
+              y1={EYE.cy}
+              x2={Math.round((EYE.cx + Math.cos(a) * (EYE.r - 10)) * 10) / 10}
+              y2={Math.round((EYE.cy + Math.sin(a) * (EYE.r - 10)) * 10) / 10}
+              stroke="var(--steel)"
+              strokeWidth={1.2}
+            />
+          ))}
+          {spokes.map((a, i) => (
+            <ellipse
+              key={`p${i}`}
+              cx={Math.round((EYE.cx + Math.cos(a) * (EYE.r + 6)) * 10) / 10}
+              cy={Math.round((EYE.cy + Math.sin(a) * (EYE.r + 6)) * 10) / 10}
+              rx={7}
+              ry={5}
+              fill={POD_COLORS[i % POD_COLORS.length]}
+            />
+          ))}
+        </g>
+        <circle cx={EYE.cx} cy={EYE.cy} r={9} fill="var(--steel-dark)" />
+        <circle cx={EYE.cx} cy={EYE.cy} r={4} fill="var(--gold)" />
+      </g>
+
+      {/* Houses of Parliament */}
+      <g>
+        <rect x={360} y={236} width={316} height={54} fill="var(--stone)" />
+        <rect x={360} y={230} width={316} height={8} fill="var(--stone-shade)" />
+        {Array.from({ length: 21 }, (_, i) => (
+          <path key={i} d={`M${364 + i * 15} 232 l3 -12 l3 12z`} fill="var(--stone-shade)" />
+        ))}
+        {[430, 520, 610].map((x) => (
+          <g key={x}>
+            <rect x={x} y={206} width={18} height={30} fill="var(--stone)" />
+            <path d={`M${x - 2} 208 l11 -22 l11 22z`} fill="var(--palace-roof)" />
+          </g>
+        ))}
+        <LitWindows x={370} y={244} cols={20} rows={2} dx={15} dy={20} w={6} h={10} />
+        {/* Victoria Tower */}
+        <rect x={366} y={150} width={44} height={86} fill="var(--stone-shade)" />
+        <rect x={362} y={146} width={52} height={8} fill="var(--stone)" />
+        {[0, 1, 2, 3].map((i) => (
+          <rect key={i} x={364 + i * 15} y={136} width={4} height={12} fill="var(--stone)" />
+        ))}
+        <LitWindows x={374} y={164} cols={3} rows={4} dx={11} dy={16} w={5} h={9} />
+        <rect x={387} y={104} width={2} height={34} fill="var(--steel-dark)" />
+        <UnionFlag x={389} y={104} />
+        {/* Elizabeth Tower (Big Ben) */}
+        <rect x={680} y={122} width={36} height={168} fill="var(--stone-shade)" />
+        <rect x={676} y={84} width={44} height={40} fill="var(--stone)" />
+        <circle cx={698} cy={104} r={15} fill="#fffaf0" stroke="var(--gold)" strokeWidth={3} />
+        <circle cx={698} cy={104} r={15} className="scene-glow" />
+        <g className="scene-clock-min">
+          <circle cx={698} cy={104} r={14} fill="transparent" />
+          <rect x={697} y={92} width={2} height={13} rx={1} fill="#1d1f24" />
+        </g>
+        <g className="scene-clock-hour">
+          <circle cx={698} cy={104} r={14} fill="transparent" />
+          <rect x={697} y={97} width={2.5} height={8} rx={1} fill="#1d1f24" />
+        </g>
+        <path d="M674 86 L698 40 L722 86z" fill="var(--palace-roof)" />
+        <rect x={696} y={22} width={4} height={20} fill="var(--gold)" />
+        <LitWindows x={688} y={134} cols={2} rows={8} dx={12} dy={18} w={5} h={9} />
+      </g>
+
+      {/* Tower Bridge */}
+      <g>
+        {[1184, 1336].map((x) => (
+          <g key={x}>
+            <rect x={x} y={150} width={48} height={150} fill="var(--stone)" />
+            <rect x={x - 4} y={146} width={56} height={8} fill="var(--stone-shade)" />
+            {[x - 2, x + 40].map((tx) => (
+              <g key={tx}>
+                <rect x={tx} y={124} width={10} height={26} fill="var(--stone)" />
+                <path d={`M${tx - 1} 126 l6 -14 l6 14z`} fill="var(--steel-dark)" />
+              </g>
+            ))}
+            <path d={`M${x + 6} 150 l18 -40 l18 40z`} fill="var(--steel-dark)" />
+            <path d={`M${x + 14} 210 v-24 a10 10 0 0 1 20 0 v24z`} fill="var(--stone-deep)" />
+            <LitWindows x={x + 8} y={226} cols={3} rows={2} dx={12} dy={20} w={5} h={9} />
+          </g>
+        ))}
+        {/* high walkways */}
+        <rect x={1232} y={162} width={104} height={8} fill="#3d7fc4" />
+        <rect x={1232} y={176} width={104} height={8} fill="#3d7fc4" />
+        {/* road deck */}
+        <rect x={1100} y={266} width={340} height={10} fill="#3d7fc4" />
+        <rect x={1100} y={276} width={340} height={4} fill="#2b5f96" />
+        {/* suspension chains */}
+        <path d="M1100 266 Q1150 240 1184 160" stroke="#7fb3e6" strokeWidth={5} fill="none" />
+        <path d="M1384 160 Q1420 240 1440 262" stroke="#7fb3e6" strokeWidth={5} fill="none" />
+        {[1120, 1140, 1160].map((x, i) => (
+          <rect key={x} x={x} y={258 - i * 18} width={2} height={8 + i * 18} fill="#7fb3e6" />
+        ))}
+      </g>
+
+      </g>
+
+      <g className="scene-boat">
+        <path d="M420 304 h90 l-10 10 h-70z" fill="var(--hull)" />
+        <rect x={436} y={294} width={58} height={10} rx={3} fill="var(--boat-top)" />
+        <LitWindows x={440} y={297} cols={5} rows={1} dx={11} h={4} />
+      </g>
+
+      {/* embankment */}
+      <rect x={0} y={314} width={W} height={6} fill="var(--stone-shade)" />
+      <Tree x={60} y={318} s={0.75} />
+      <Tree x={560} y={318} s={0.7} />
+      <Tree x={940} y={318} s={0.75} />
+      <Lamp x={330} y={318} />
+      <Lamp x={740} y={318} />
+      <Lamp x={1120} y={318} />
+      <PhoneBox x={600} />
+      <PhoneBox x={1006} />
+
+      {/* road + traffic */}
+      <rect x={0} y={320} width={W} height={40} fill="var(--road)" />
+      <g fill="var(--road-line)">
+        {Array.from({ length: 18 }, (_, i) => (
+          <rect key={i} x={20 + i * 80} y={339} width={40} height={2} rx={1} />
+        ))}
+      </g>
+      <DoubleDecker />
+      <BlackCab cls="scene-auto" delay={-8} />
+      <BlackCab cls="scene-auto-rev" delay={-3} />
+    </>
+  );
+}
+
 /* ---------------- Bengaluru ---------------- */
 
 function Auto({ cls, delay = 0 }: { cls: string; delay?: number }) {
@@ -870,7 +1147,7 @@ function JalandharScene() {
   );
 }
 
-export type SceneName = "berlin" | "bengaluru" | "chandigarh" | "jalandhar";
+export type SceneName = "berlin" | "bengaluru" | "chandigarh" | "jalandhar" | "london";
 
 export function CityScene({ name, className }: { name: SceneName; className?: string }) {
   return (
@@ -886,6 +1163,8 @@ export function CityScene({ name, className }: { name: SceneName; className?: st
         <BengaluruScene />
       ) : name === "chandigarh" ? (
         <ChandigarhScene />
+      ) : name === "london" ? (
+        <LondonScene />
       ) : (
         <JalandharScene />
       )}

@@ -1768,3 +1768,32 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .lanyard { animation: none; }
 }
+
+/* ---------- London scene ---------- */
+.scene-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-spin 90s linear infinite;
+}
+.scene-clock-min {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-spin 30s linear infinite;
+}
+.scene-clock-hour {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-spin 360s linear infinite;
+}
+@keyframes scene-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-eye,
+  .scene-clock-min,
+  .scene-clock-hour {
+    animation: none;
+  }
+}

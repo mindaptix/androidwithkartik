@@ -1,4 +1,5 @@
 import type { LogoKey } from "@/components/TechLogo";
+import type { SceneName } from "@/components/journey/CityScene";
 
 /**
  * Scroll-story content for the home page.
@@ -78,6 +79,8 @@ export type JourneyChapter = {
   body: string;
   tags: string[];
   skyline: Skyline;
+  /** Detailed animated landmark scene to draw instead of the simple skyline. */
+  scene?: SceneName;
   /** What the Android guide says while this chapter is on screen. */
   guide: string;
   /** Optional extra lines the guide rotates through while the chapter is on screen. */
@@ -197,7 +200,8 @@ export const journeyChapters: JourneyChapter[] = [
     title: { lead: "Learning to", accent: "scale." },
     body: "At HumanLearning-UK I built and maintained Winsight, a learning & development app used by client teams — authentication, content delivery, offline access and reporting. Along the way I built Quotum myself — a travel app that connects nearby travellers.",
     tags: ["Winsight", "Quotum", "Offline-first", "Kotlin / Java"],
-    skyline: "campus",
+    skyline: "london",
+    scene: "london",
     guide: "Morning! Five years, two apps, one big lesson: offline matters.",
     accent: "blue",
     todo: "Add user numbers / clients for Winsight and a key win.",
