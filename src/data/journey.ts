@@ -257,6 +257,9 @@ export const journeyChapters: JourneyChapter[] = [
     skyline: "towers",
     guide: "High noon. This is where video, performance and Compose came together.",
     accent: "red",
+    photos: [
+      { src: "/journey/vyn-stand-2019.jpg", alt: "The Vyn SmartVideoNotes stand at an event in 2019, with a demo screen and banner", caption: "Vyn stand · 2019" },
+    ],
     todo: "Add the biggest launch you led and any numbers you can share.",
   },
   {
@@ -281,8 +284,10 @@ export const journeyChapters: JourneyChapter[] = [
     intro: { route: "Gurugram → London", title: "Droidcon London · 2024" },
     photos: [
       { src: "/journey/video/london24-selfie.jpg", video: "/journey/video/london24-selfie.mp4", alt: "Kartik in a droidcon T-shirt and lanyard at the Droidcon London 2024 venue", caption: "Team tee on, day 1" },
+      { src: "/journey/london24-team-selfie.jpg", alt: "Kartik taking a selfie with friends from the Droidcon team at Droidcon London 2024", caption: "Droidcon friends", landscape: true },
       { src: "/journey/london24-stage.jpg", alt: "The Droidcon London 2024 main stage with a giant wooden Android", caption: "The main stage", landscape: true },
       { src: "/journey/video/london24-venue.jpg", video: "/journey/video/london24-venue.mp4", alt: "Wide view of the Droidcon London 2024 hall under a glass roof", caption: "The hall from above", landscape: true },
+      { src: "/journey/london24-ask-android.jpg", alt: "A full room watching the #AskAndroid panel at Droidcon London 2024", caption: "#AskAndroid panel", landscape: true },
       { src: "/journey/london24-google-office-hours.jpg", alt: "Google office hours lounge at Droidcon London 2024", caption: "Google office hours", landscape: true },
       { src: "/journey/video/london24-booths.jpg", video: "/journey/video/london24-booths.mp4", alt: "Walking past the sponsor booths at Droidcon London 2024", caption: "Booth crawl" },
       { src: "/journey/london24-party.jpg", alt: "“Party: Android Monster Mash!” sign at Droidcon London 2024", caption: "Monster Mash 🎃" },
