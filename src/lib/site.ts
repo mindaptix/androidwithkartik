@@ -7,6 +7,8 @@ export const siteConfig = {
     "Software Engineer (Android) with 10+ years of experience building Android applications and SDKs in Kotlin/Java.",
   url: "https://androidwithkartik.com",
   email: "kartiksetia@gmail.com",
+  /** Google Analytics 4 measurement ID (public, safe to commit). */
+  gaId: "G-L29754WFJ3",
   links: {
     github: "https://github.com/kartiksetia",
     linkedin: "https://linkedin.com/in/kartik-setia-b91a0078",
