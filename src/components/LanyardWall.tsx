@@ -5,7 +5,7 @@ const badges = [
   { src: "/badges/gdd-india-2017.jpg", title: "Google Developer Days", sub: "India · 2017", color: "#4285F4", w: 638, h: 900 },
   { src: "/badges/droidcon-london-2019.jpg", title: "Droidcon London", sub: "24–25 Oct 2019", color: "#7AC143", w: 640, h: 900 },
   { src: "/badges/suez-innovation-day-2024.jpg", title: "SUEZ Innovation Day", sub: "Coimbatore · Oct 2024", color: "#1e3a8a", w: 541, h: 900 },
-  { src: "/badges/droidcon-london-2024.jpg", title: "Droidcon London", sub: "31 Oct – 1 Nov 2024 · Team", color: "#34A853", w: 628, h: 900 },
+  { src: "/badges/droidcon-london-2024-team.jpg", title: "Droidcon London", sub: "31 Oct – 1 Nov 2024 · Team", color: "#34A853", w: 731, h: 900 },
   { src: "/badges/nextapp-berlin-2026.jpg", title: "next.app · Droidcon Berlin", sub: "7–9 Oct 2026 · Team", color: "#d946ef", w: 892, h: 900 },
   { src: "/badges/droidcon-india-2026.jpg", title: "Droidcon India", sub: "Bengaluru · 2026 · Team", color: "#2563eb", w: 653, h: 900 },
   { src: "/badges/irc-league-organizer.jpg", title: "IRC League", sub: "Organizer", color: "#d4a017", w: 619, h: 900 },
