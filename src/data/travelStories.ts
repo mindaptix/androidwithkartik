@@ -45,6 +45,7 @@ export const storyTrips: StoryTrip[] = [
     code: "gb",
     slides: [
       { src: s("tower-bridge"), place: "Tower Bridge, London", line: "Lit up and still opening for tall ships.", fact: "Tower Bridge opened in 1894 and still lifts around 800 times a year.", code: "gb" },
+      { src: s("london-yoda"), place: "Trafalgar Square, London", line: "October 2017 — a floating Yoda and me.", fact: "Nelson’s Column in Trafalgar Square is guarded by four bronze lions.", code: "gb" },
       { src: s("edinburgh"), place: "Edinburgh, Scotland", line: "Colourful Victoria Street — the most photogenic corner of the old town.", fact: "Edinburgh Castle stands on an extinct volcano.", code: "sco" },
     ],
   },
