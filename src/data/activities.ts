@@ -136,8 +136,8 @@ export const activities: Activity[] = [
     title: "Droidcon London 2024",
     org: "Droidcon",
     place: "London, UK",
-    text: "Back in London five years after the first one — a Halloween-week edition, and a second Droidcon London, this time with a TEAM badge.",
-    photo: { src: "/badges/droidcon-london-2024.jpg", alt: "Kartik’s Droidcon London 2024 badge", objectPosition: "50% 35%" },
+    text: "The Halloween-week edition of Droidcon London, with the organising team: main stage talks, Google office hours and an Android “Monster Mash” party.",
+    photo: { src: "/journey/london24-stage.jpg", alt: "The Droidcon London 2024 main stage with a giant wooden Android", objectPosition: "50% 60%" },
   },
   {
     id: "suez-innovation-day",
