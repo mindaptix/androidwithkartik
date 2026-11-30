@@ -224,6 +224,44 @@ function mediaFor(ch: JourneyChapter): MediaItem[] {
   return [...phones, ...photos];
 }
 
+/** Short muted clip that plays only while it is on screen (saves data and battery). */
+function LoopClip({ src, poster, label, objectPosition }: { src: string; poster: string; label: string; objectPosition?: string }) {
+  const ref = useRef<HTMLVideoElement | null>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <>
+      <video
+        ref={ref}
+        src={src}
+        poster={poster}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-label={label}
+        className="absolute inset-0 h-full w-full object-cover"
+        style={objectPosition ? { objectPosition } : undefined}
+      />
+      <span aria-hidden className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/55 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-white">
+        ● clip
+      </span>
+    </>
+  );
+}
+
 /** Phones + taped polaroids in one horizontal, snap-scrolling strip with arrow buttons. */
 function MediaStrip({ items, color }: { items: MediaItem[]; color: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -301,15 +339,19 @@ function MediaStrip({ items, color }: { items: MediaItem[]; color: string }) {
                 style={{ background: TAPE[i % TAPE.length] }}
               />
               <div className="relative overflow-hidden bg-slate-200" style={{ height: "calc(var(--strip-h) - 44px)" }}>
-                <Image
-                  src={p.src}
-                  alt={p.alt}
-                  fill
-                  quality={90}
-                  sizes={p.landscape ? "540px" : "290px"}
-                  className="object-cover transition-transform duration-700 hover:scale-105"
-                  style={p.objectPosition ? { objectPosition: p.objectPosition } : undefined}
-                />
+                {p.video ? (
+                  <LoopClip src={p.video} poster={p.src} label={p.alt} objectPosition={p.objectPosition} />
+                ) : (
+                  <Image
+                    src={p.src}
+                    alt={p.alt}
+                    fill
+                    quality={90}
+                    sizes={p.landscape ? "540px" : "290px"}
+                    className="object-cover transition-transform duration-700 hover:scale-105"
+                    style={p.objectPosition ? { objectPosition: p.objectPosition } : undefined}
+                  />
+                )}
               </div>
               {p.caption ? (
                 <figcaption className="truncate px-1 pb-1 pt-1.5 font-serif text-[14px] italic text-slate-700">

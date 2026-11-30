@@ -33,6 +33,8 @@ export type JourneyPhoto = {
   /** Landscape photo → wider polaroid in the media strip. */
   landscape?: boolean;
   objectPosition?: string;
+  /** Short muted clip (mp4) that loops in place of the photo; `src` is its poster frame. */
+  video?: string;
 };
 
 export type AppInfo = {
@@ -256,6 +258,37 @@ export const journeyChapters: JourneyChapter[] = [
     guide: "High noon. This is where video, performance and Compose came together.",
     accent: "red",
     todo: "Add the biggest launch you led and any numbers you can share.",
+  },
+  {
+    id: "droidcon-london-2024",
+    decor: {
+      ghost: "LONDON",
+      stickers: [{ emoji: "🎃", label: "Halloween week" }, { emoji: "👻" }, { logo: "compose", label: "Compose" }, { emoji: "☕", label: "office hours" }],
+      badge: { event: "droidcon", sub: "London · Oct 31 – Nov 1, 2024", role: "TEAM", from: "#34a853", to: "#0f766e" },
+    },
+    time: "13:30",
+    when: "Oct 31 – Nov 1, 2024",
+    place: "Droidcon London",
+    kicker: "Five years later",
+    title: { lead: "Back in", accent: "London." },
+    flag: "gb",
+    body: "Five years after my first Droidcon, I was back in London for the Halloween-week edition — this time with a TEAM badge. Two days under one huge glass roof: talks on the main stage, Google office hours, the droidcon Academy stand and an Android “Monster Mash” party to close it out.",
+    tags: ["Droidcon London 2024", "Droidcon team", "Google office hours", "#dcldn24"],
+    skyline: "london",
+    scene: "london",
+    guide: "Lunchtime in London — same city, five years on, now on the Droidcon team! 🎃",
+    accent: "green",
+    intro: { route: "Gurugram → London", title: "Droidcon London · 2024" },
+    photos: [
+      { src: "/journey/video/london24-selfie.jpg", video: "/journey/video/london24-selfie.mp4", alt: "Kartik in a droidcon T-shirt and lanyard at the Droidcon London 2024 venue", caption: "Team tee on, day 1" },
+      { src: "/journey/london24-stage.jpg", alt: "The Droidcon London 2024 main stage with a giant wooden Android", caption: "The main stage", landscape: true },
+      { src: "/journey/video/london24-venue.jpg", video: "/journey/video/london24-venue.mp4", alt: "Wide view of the Droidcon London 2024 hall under a glass roof", caption: "The hall from above", landscape: true },
+      { src: "/journey/london24-google-office-hours.jpg", alt: "Google office hours lounge at Droidcon London 2024", caption: "Google office hours", landscape: true },
+      { src: "/journey/video/london24-booths.jpg", video: "/journey/video/london24-booths.mp4", alt: "Walking past the sponsor booths at Droidcon London 2024", caption: "Booth crawl" },
+      { src: "/journey/london24-party.jpg", alt: "“Party: Android Monster Mash!” sign at Droidcon London 2024", caption: "Monster Mash 🎃" },
+      { src: "/journey/london24-academy.jpg", alt: "The droidcon Academy stand at Droidcon London 2024", caption: "droidcon Academy", landscape: true },
+      { src: "/journey/video/london24-street.jpg", video: "/journey/video/london24-street.mp4", alt: "Kartik walking through the streets of London", caption: "London streets" },
+    ],
   },
   {
     id: "droidcon-berlin",
