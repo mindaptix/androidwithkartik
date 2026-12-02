@@ -76,6 +76,17 @@ export const activities: Activity[] = [
     photo: { src: "/journey/india-welcome-selfie.jpg", alt: "Kartik at the Droidcon India 2026 welcome stage", objectPosition: "50% 35%" },
   },
   {
+    id: "droidcon-uganda",
+    year: "2026",
+    date: "Oct 28–29, 2026",
+    type: "speaker",
+    title: "Speaker at Droidcon Uganda 2026",
+    org: "Droidcon",
+    place: "Uganda",
+    text: "Talk: “From Android Forms to First-Person Capture: Building Hands-Free Workflows with Meta Glasses” — how we extended an offline Android form app to capture photo and video evidence through Meta glasses, with a recoverable wearable-camera state machine and the lessons from real Gen1 and Gen2 hardware.",
+    link: { label: "Speaker page", href: "https://uganda.droidcon.com/droidcon-speakers26-1/kartik-setia" },
+  },
+  {
     id: "innosprint",
     year: "2026",
     date: "Oct 24, 2026",

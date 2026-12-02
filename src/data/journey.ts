@@ -120,6 +120,7 @@ export const journeyMarquee = [
   "CameraX",
   "Droidcon London",
   "Droidcon Berlin",
+  "Droidcon Uganda",
   "GenAI Conclave",
   "InnoSprint 2.0",
   "PromptWars",
