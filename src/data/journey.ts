@@ -233,7 +233,7 @@ export const journeyChapters: JourneyChapter[] = [
     accent: "blue",
     photos: [
       { src: "/journey/droidcon-london-2019-badge.jpg", alt: "Kartik's Droidcon London 24–25 Oct 2019 badge", caption: "Droidcon London 2019" },
-      { src: "/journey/droidcon-london-2019-crowd.jpg", alt: "Kartik sitting on the floor in front of a packed Droidcon London 2019 audience", caption: "Front row, on the floor 😄", landscape: true, objectPosition: "35% 60%" },
+      { src: "/journey/droidcon-london-2019-crowd.jpg", alt: "Kartik sitting on the floor in front of a packed Droidcon London 2019 audience", caption: "Front row, on the floor 😄", landscape: true, objectPosition: "30% 65%" },
       { src: "/journey/london-tower-bridge-2019.jpg", alt: "Kartik by the Thames with Tower Bridge behind him", caption: "Tower Bridge" },
       { src: "/journey/london-office-talk.jpg", alt: "Kartik presenting at the London office in December 2019", caption: "Talk at the London office", landscape: true, objectPosition: "30% 50%" },
       { src: "/journey/london-office-audience.jpg", alt: "The team listening to the talk in the London office", caption: "Full room", landscape: true },
