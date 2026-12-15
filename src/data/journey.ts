@@ -207,6 +207,14 @@ export const journeyChapters: JourneyChapter[] = [
     scene: "london",
     guide: "Morning! Five years, two apps, one big lesson: offline matters.",
     accent: "blue",
+    photos: [
+      { src: "/journey/gdd-india-2017.jpg", alt: "Kartik at the GDD India sign at Google Developer Days in Bengaluru", caption: "GDD India · Bengaluru", landscape: true },
+      { src: "/journey/google-associate-cert-2018.jpg", alt: "Google Associate Android Developer certificate for Kartik Setia, March 2018", caption: "Associate Android Developer · 2018", landscape: true },
+      { src: "/journey/vyn-mug-desk-2018.jpg", alt: "SmartVideoNotes mug next to a laptop at the Vyn office in 2017", caption: "Vyn office · 2017" },
+      { src: "/journey/london-desk-2018.jpg", alt: "Laptop with code and a bottle of orange juice at the London office", caption: "Coding in London · 2016" },
+      { src: "/journey/london-phone-box-2018.jpg", alt: "Kartik next to a red telephone box in London at night", caption: "London · 2016" },
+      { src: "/journey/london-eye-2018.jpg", alt: "Selfie by the Thames with the London Eye lit up in red", caption: "London Eye · 2016" },
+    ],
     todo: "Add user numbers / clients for Winsight and a key win.",
   },
   {
@@ -224,6 +232,9 @@ export const journeyChapters: JourneyChapter[] = [
     guide: "Morning by the Thames. First Droidcon, first talk abroad! 🇬🇧",
     accent: "blue",
     photos: [
+      { src: "/journey/droidcon-london-2019-badge.jpg", alt: "Kartik's Droidcon London 24–25 Oct 2019 badge", caption: "Droidcon London 2019" },
+      { src: "/journey/droidcon-london-2019-crowd.jpg", alt: "Kartik sitting on the floor in front of a packed Droidcon London 2019 audience", caption: "Front row, on the floor 😄", landscape: true, objectPosition: "35% 60%" },
+      { src: "/journey/london-tower-bridge-2019.jpg", alt: "Kartik by the Thames with Tower Bridge behind him", caption: "Tower Bridge" },
       { src: "/journey/london-office-talk.jpg", alt: "Kartik presenting at the London office in December 2019", caption: "Talk at the London office", landscape: true, objectPosition: "30% 50%" },
       { src: "/journey/london-office-audience.jpg", alt: "The team listening to the talk in the London office", caption: "Full room", landscape: true },
       { src: "/journey/london-office-team.jpg", alt: "Team photo at the London office in December 2019", caption: "The London team", landscape: true },
