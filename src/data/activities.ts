@@ -257,7 +257,7 @@ export const activities: Activity[] = [
     org: "Google",
     place: "Bengaluru",
     text: "Sessions straight from Google’s product teams — the first big Google developer event on the journey.",
-    photo: { src: "/journey/gdd-2017-swag.jpg", alt: "Google Developer Days India 2017 swag box with the event T-shirt, badge and stickers", objectPosition: "50% 50%" },
+    photo: { src: "/journey/gdd-india-2017.jpg", alt: "Kartik at the GDD India sign at Google Developer Days 2017 in Bengaluru", objectPosition: "50% 50%" },
   },
   {
     id: "doar",
