@@ -53,9 +53,8 @@ export const activities: Activity[] = [
     title: "Droidcon London 2026",
     org: "Droidcon",
     place: "London, UK",
-    text: "Back in London for two days of Android: AI and agents, Android 17, Jetpack Compose, wearables and app quality. Come say hi if you’re there.",
+    text: "Was back in London for two days of Android: AI and agents, Android 17, Jetpack Compose, wearables and app quality.",
     photo: { src: "/journey/droidcon-london-2026-join-me.jpg", alt: "Droidcon London 2026 “Join me” card with Kartik Setia, 10–11 December, London", objectPosition: "60% 30%" },
-    upcoming: true,
   },
   {
     id: "awk-december",
