@@ -34,6 +34,18 @@ export type Activity = {
 
 export const activities: Activity[] = [
   {
+    id: "gdg-chandigarh-2026",
+    year: "2026",
+    date: "Dec 19, 2026",
+    type: "speaker",
+    title: "Taps, Voice & First-Person Video: An Android–Meta Glasses Integration",
+    org: "GDG Chandigarh · GDG On Campus SVIET · The Uniques",
+    place: "SVIET, Chandigarh",
+    text: "Speaking at “How to become irreplaceable in the age of AI?” — a live look at building an Android app that works with Meta smart glasses through taps, voice and first-person video.",
+    photo: { src: "/journey/gdg-chandigarh-2026-speaker.jpg", alt: "GDG Chandigarh speaker card for Kartik Setia, 19 December 2026 at SVIET, Chandigarh", objectPosition: "50% 45%" },
+    upcoming: true,
+  },
+  {
     id: "droidcon-london-2026",
     year: "2026",
     date: "Dec 10–11, 2026",
