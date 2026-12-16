@@ -81,17 +81,6 @@ export const workApps: WorkApp[] = [
     shots: [{ src: "/apps/stalkbuylove-home.jpg", alt: "StalkBuyLove app home screen", aspect: "514 / 876" }],
     link: { label: "Aptoide", href: "https://stalkbuylove.in.aptoide.com/app" },
   },
-  {
-    name: "Fashion app concept",
-    by: "My design",
-    years: "UI concept",
-    initials: "UI",
-    color: "#9b5cf6",
-    text: "A fashion shopping app concept I designed — product discovery, details and a try-on view.",
-    tags: ["UI design", "Concept"],
-    shots: [{ src: "/apps/fashion-app-concept.jpg", alt: "Fashion shopping app UI concept", aspect: "1032 / 774" }],
-    kind: "design",
-  },
 ];
 
 export const openSource = [
