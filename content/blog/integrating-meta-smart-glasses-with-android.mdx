@@ -1,0 +1,158 @@
+---
+title: "Integrating Meta Smart Glasses with an Android App: Taps, Voice and First-Person Video"
+description: "A practical guide to connecting Meta smart glasses to an Android app. Covers architecture, pairing, a recoverable camera state machine, tap and voice triggers, first-person photo and video capture, offline storage and testing on real hardware."
+date: "2026-12-19"
+tags: ["android", "kotlin", "meta-glasses", "wearables", "camera", "jetpack-compose"]
+published: true
+---
+
+Smart glasses change one big thing for Android developers: **the camera is no longer in the user’s hand**. A field worker, a technician or a nurse can look at something, tap the frame or say a word, and the phone app gets a first-person photo or video without anyone touching a screen.
+
+I covered this at **DevFest Chandigarh 2026**. This post is the written version: how to plug Meta smart glasses into an existing Android app, and the lessons from shipping it on real hardware.
+
+## What the glasses give your app
+
+With Meta’s **Wearables Device Access Toolkit**, an Android app can talk to paired Meta glasses (Ray-Ban Meta and Oakley Meta) through the Meta AI companion app. In practice, you get three building blocks:
+
+1. **Session and connection state.** Is a device paired, connected and ready?
+2. **Camera access.** You can take a photo or stream video from the glasses’ point of view.
+3. **User input.** A tap on the frame, a voice command, or a button in your own UI can start a capture.
+
+Your app still owns everything else: forms, storage, sync and business rules. The glasses are **one more input device**, so design them that way.
+
+> Always check the [official Meta developer docs](https://developers.meta.com/) for the current SDK version, supported devices and setup steps. The toolkit is moving fast.
+
+## Architecture: keep the glasses behind one interface
+
+The biggest mistake is calling the SDK directly from screens. Put the wearable behind a small interface so the rest of the app doesn’t care whether a photo came from the phone camera or the glasses.
+
+```kotlin
+interface CaptureSource {
+    val state: StateFlow<CaptureState>
+    suspend fun connect()
+    suspend fun capturePhoto(): CaptureResult
+    suspend fun startVideo(): CaptureResult
+    suspend fun stopVideo(): CaptureResult
+    fun release()
+}
+
+class PhoneCameraSource(/* CameraX */) : CaptureSource { /* ... */ }
+class GlassesCameraSource(/* Wearables SDK */) : CaptureSource { /* ... */ }
+```
+
+Your ViewModel picks the source, and the form screen only sees `CaptureResult`. That gives you three wins:
+
+- **Fallback for free.** If the glasses disconnect, switch to `PhoneCameraSource` and the user keeps working.
+- **Testability.** A `FakeCaptureSource` lets you write UI and ViewModel tests with no hardware.
+- **SDK upgrades stay local.** Breaking changes touch one class, not twenty screens.
+
+## A recoverable camera state machine
+
+Wearable connections are not like a phone camera. Bluetooth drops, the companion app is killed in the background, the glasses go into the case, and the battery dies mid-video. If you track this with a few booleans, you will end up with “stuck” states that only an app restart fixes.
+
+Model it as an explicit state machine:
+
+```kotlin
+sealed interface CaptureState {
+    data object Disconnected : CaptureState
+    data object Connecting : CaptureState
+    data object Ready : CaptureState
+    data object TakingPhoto : CaptureState
+    data class Recording(val startedAt: Long) : CaptureState
+    data object Saving : CaptureState
+    data class Error(val reason: CaptureError, val recoverable: Boolean) : CaptureState
+}
+```
+
+The rules that made it reliable for us:
+
+- **Every state has a way out.** `Connecting` and `Saving` have timeouts. `Recording` can always be stopped, even if the stop call fails, and the partial file is kept.
+- **Errors say whether they are recoverable.** A dropped link goes back to `Connecting` with backoff. A missing permission goes to a screen that explains what to do.
+- **One writer.** Only the `CaptureSource` changes the state. The UI just collects the `StateFlow`.
+- **Survive process death.** Save “recording in progress” and pending files to disk, so a restarted app can finish the job instead of losing the evidence.
+
+```kotlin
+private suspend fun reconnectWithBackoff() {
+    var delayMs = 1_000L
+    repeat(5) {
+        _state.value = CaptureState.Connecting
+        if (runCatching { sdkConnect() }.isSuccess) {
+            _state.value = CaptureState.Ready
+            return
+        }
+        delay(delayMs)
+        delayMs = (delayMs * 2).coerceAtMost(15_000L)
+    }
+    _state.value = CaptureState.Error(CaptureError.LinkLost, recoverable = true)
+}
+```
+
+## Taps and voice as triggers
+
+Hands-free only works if starting a capture is effortless. Map every input to the **same action** in your ViewModel:
+
+```kotlin
+sealed interface CaptureIntent {
+    data object Photo : CaptureIntent
+    data object ToggleVideo : CaptureIntent
+}
+
+fun onIntent(intent: CaptureIntent) = viewModelScope.launch {
+    when (intent) {
+        CaptureIntent.Photo -> attach(source.capturePhoto())
+        CaptureIntent.ToggleVideo -> attach(
+            if (source.state.value is CaptureState.Recording) source.stopVideo()
+            else source.startVideo()
+        )
+    }
+}
+```
+
+- **Tap on the frame:** best for “take a photo now”. It is fast and works in noisy places.
+- **Voice:** best for longer flows, like “start video” and “stop video”, or when the user’s hands are dirty or full. Keep the command list short and confirm each action with a sound or vibration on the phone.
+- **On-screen button:** always keep one. Not everyone will wear the glasses all day.
+
+Give clear feedback for every trigger. With the screen in a pocket, a short sound for “photo saved” and “recording started” matters more than any UI.
+
+## Getting first-person media into the app
+
+Photos and video from the glasses should go through the **same pipeline** as phone camera media:
+
+1. Write the file to app-specific storage first (`context.filesDir` or a cache folder), not straight to the gallery.
+2. Store a database row with the file path, form id, timestamp and source (`GLASSES` or `PHONE`).
+3. Compress or transcode in a `WorkManager` job, not on the main thread.
+4. Upload when the network allows, with retries. The form is “complete” locally even when offline.
+
+This keeps the app **offline-first**: a field worker with no signal still gets every photo saved against the right form, and sync happens later.
+
+## Permissions and privacy
+
+Glasses with a camera raise fair privacy questions, so handle them up front:
+
+- Ask for Bluetooth and camera-related permissions **in context**, with a short reason, not all at app start.
+- Respect the glasses’ own capture indicator light. Never try to hide that a capture is happening.
+- Keep media inside your app’s storage, encrypt it if it is sensitive, and delete it after a successful upload if the business rules allow.
+- Tell users clearly what is recorded, where it goes and who can see it.
+
+## Testing on real hardware
+
+Emulators will not show you the real problems. Our checklist on real devices:
+
+- Pair, unpair, re-pair, and switch between two pairs of glasses.
+- Put the glasses in the case in the middle of a recording.
+- Kill the companion app and your app in the background, then come back.
+- Low battery on the glasses and on the phone.
+- Airplane mode during capture and during upload.
+- Different glasses generations: timing and limits differ between them.
+
+Write down what each case should do in your state machine, then check that it does.
+
+## Key takeaways
+
+- Treat the glasses as **one more capture source** behind a clean interface.
+- Use an **explicit, recoverable state machine**. Every state needs a way out.
+- Map **taps, voice and buttons** to the same intents, and give audio or haptic feedback.
+- Reuse your **offline-first media pipeline** so glasses media is saved, linked and synced like everything else.
+- Test the unhappy paths on **real hardware**, early and often.
+
+If you are adding Meta glasses to your Android app and want to compare notes, reach out on the [contact page](/contact).

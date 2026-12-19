@@ -125,6 +125,7 @@ export const journeyMarquee = [
   "InnoSprint 2.0",
   "PromptWars",
   "Droidcon India",
+  "DevFest Chandigarh",
   "Coroutines",
   "Community",
 ];
@@ -409,6 +410,30 @@ export const journeyChapters: JourneyChapter[] = [
       { src: "/journey/india-group.jpg", alt: "Group photo at the Droidcon India backdrop", caption: "Till next time" },
     ],
     todo: "Add the Googlers’ names for captions if you want them shown.",
+  },
+  {
+    id: "devfest-chandigarh",
+    decor: {
+      ghost: "DEVFEST",
+      stickers: [{ emoji: "🎤", label: "speaker" }, { emoji: "🕶️", label: "Meta glasses" }, { logo: "android", label: "Android" }, { emoji: "🎙️", label: "voice" }],
+      badge: { event: "DevFest", sub: "Chandigarh · Dec 19, 2026", role: "SPEAKER", from: "#34a853", to: "#4285f4" },
+    },
+    time: "22:00",
+    when: "DevFest Chandigarh · Dec 19, 2026",
+    place: "SVIET, Chandigarh",
+    kicker: "On stage",
+    title: { lead: "Taps, voice &", accent: "first-person video." },
+    body: "Speaker at DevFest Chandigarh 2026 with GDG Chandigarh, GDG On Campus SVIET and The Uniques. A live look at building an Android app that works with Meta smart glasses — taps, voice commands and first-person video, straight into a real app.",
+    tags: ["Speaker", "DevFest", "GDG Chandigarh", "Meta glasses"],
+    skyline: "chandigarh",
+    guide: "Back in Chandigarh, this time on the DevFest stage!",
+    accent: "red",
+    photos: [
+      { src: "/journey/gdg-chandigarh-2026-stage.jpg", alt: "Kartik Setia on stage beside the giant Google G at DevFest Chandigarh 2026", caption: "DevFest stage", objectPosition: "35% 35%" },
+      { src: "/journey/devfest-chd-felicitation.jpg", landscape: true, alt: "Speakers felicitated on stage at DevFest Chandigarh 2026", caption: "Felicitation" },
+      { src: "/journey/devfest-chd-certificate.jpg", landscape: true, alt: "DevFest Chandigarh 2026 certificate of appreciation, speaker badge and gifts", caption: "Certificate of appreciation" },
+    ],
+    link: { label: "Read: Meta glasses + Android", href: "/blog/integrating-meta-smart-glasses-with-android" },
   },
   {
     id: "community",
