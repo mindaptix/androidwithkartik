@@ -41,9 +41,8 @@ export const activities: Activity[] = [
     title: "Taps, Voice & First-Person Video: An Android–Meta Glasses Integration",
     org: "GDG Chandigarh · GDG On Campus SVIET · The Uniques",
     place: "SVIET, Chandigarh",
-    text: "Speaking at “How to become irreplaceable in the age of AI?” — a live look at building an Android app that works with Meta smart glasses through taps, voice and first-person video.",
-    photo: { src: "/journey/gdg-chandigarh-2026-speaker.jpg", alt: "GDG Chandigarh speaker card for Kartik Setia, 19 December 2026 at SVIET, Chandigarh", objectPosition: "50% 45%" },
-    upcoming: true,
+    text: "Spoke at DevFest Chandigarh 2026 — “How to become irreplaceable in the age of AI?” — with a live look at building an Android app that works with Meta smart glasses through taps, voice and first-person video.",
+    photo: { src: "/journey/gdg-chandigarh-2026-stage.jpg", alt: "Kartik Setia on stage beside the giant Google G at DevFest Chandigarh 2026, SVIET", objectPosition: "35% 35%" },
   },
   {
     id: "droidcon-london-2026",
