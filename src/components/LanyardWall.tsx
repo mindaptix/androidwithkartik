@@ -2,6 +2,7 @@ import Image from "next/image";
 
 /** Real conference badges, photographed and kept since 2017. QR codes are blurred. */
 const badges = [
+  { src: "/badges/devfest-chandigarh-2026.jpg", title: "DevFest Chandigarh", sub: "19 Dec 2026 · Speaker", color: "#34A853", w: 597, h: 900 },
   { src: "/badges/gdd-india-2017.jpg", title: "Google Developer Days", sub: "India · 2017", color: "#4285F4", w: 638, h: 900 },
   { src: "/badges/droidcon-london-2019.jpg", title: "Droidcon London", sub: "24–25 Oct 2019", color: "#7AC143", w: 640, h: 900 },
   { src: "/badges/suez-innovation-day-2024.jpg", title: "SUEZ Innovation Day", sub: "Coimbatore · Oct 2024", color: "#1e3a8a", w: 541, h: 900 },
@@ -22,7 +23,7 @@ export function LanyardWall() {
             <button
               type="button"
               className="lanyard group relative flex w-[150px] flex-col items-center outline-none sm:w-[160px]"
-              style={{ animationDelay: `${-i * 0.7}s`, ["--swing" as string]: `${[3, -2.5, 2, -3, 2.5, -2, 3][i]}deg` }}
+              style={{ animationDelay: `${-i * 0.7}s`, ["--swing" as string]: `${[3, -2.5, 2, -3, 2.5, -2, 3, -2.5][i]}deg` }}
               aria-label={`${b.title}, ${b.sub}`}
             >
               {/* strap */}
