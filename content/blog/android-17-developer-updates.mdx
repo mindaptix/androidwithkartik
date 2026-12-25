@@ -1,0 +1,103 @@
+---
+title: "Android 17 for Developers: The Updates That Actually Change Your App"
+description: "A practical rundown of Android 17 (API 37) for Android developers. Mandatory large-screen adaptivity, fewer activity restarts, local network permission, read-only native libraries, memory limits, the new location button, photo picker and camera APIs, and a migration checklist."
+date: "2026-12-25"
+tags: ["android", "android-17", "kotlin", "api-37", "large-screens", "privacy"]
+published: true
+---
+
+Android 17 ships as **API level 37**. Most of the headlines are about new features, but the changes that will actually cost you time are the **behavior changes** that kick in when you bump `targetSdk` to 37. This post covers both, in the order I would tackle them in a real app.
+
+> Source of truth: the official [Android 17 release notes](https://developer.android.com/about/versions/17/release-notes) and the [Android Developers Blog](https://android-developers.googleblog.com/). Check them for the latest QPR changes.
+
+## 1. Large screens: no more opting out
+
+This is the big one. For apps targeting API 37, on displays with a smallest width of **600dp or more**, the system ignores:
+
+- `android:screenOrientation`
+- `android:resizeableActivity`
+- `android:minAspectRatio` / `android:maxAspectRatio`
+
+Your app **will** be resized and rotated on tablets, foldables and desktop windows. Phones under 600dp and apps that set `android:appCategory="game"` are exempt.
+
+What to do:
+
+- Build layouts with **window size classes**, not device checks.
+- Save UI state in `ViewModel` / `rememberSaveable` so rotation and resizing don't lose data.
+- Test in the resizable emulator and in desktop windowing mode.
+
+```kotlin
+val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+if (windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_EXPANDED_LOWER_BOUND)) {
+    ListDetailLayout()
+} else {
+    SinglePaneLayout()
+}
+```
+
+## 2. Fewer activity restarts on config changes
+
+Good news for once. Activities are **no longer recreated by default** for keyboard, navigation, touchscreen and color mode changes, and for UI mode changes into and out of desk mode. That means fewer surprise restarts when someone plugs in a keyboard.
+
+If you relied on the restart to reload resources, opt back in with `android:recreateOnConfigChanges`, or handle `onConfigurationChanged()` yourself.
+
+## 3. Security and privacy changes
+
+- **Local network access is blocked by default.** Talking to devices on the LAN (casting, IoT, printers) now needs the new `ACCESS_LOCAL_NETWORK` permission in the Nearby devices group. Prefer system pickers where they exist.
+- **Native libraries must be read-only.** A file loaded with `System.load()` must be marked read-only first, or you get an `UnsatisfiedLinkError`. If you download or extract `.so` files, call `file.setReadOnly()` before loading.
+- **Certificate Transparency is on by default.** On Android 16 it was opt-in.
+- **SMS OTP access is delayed.** Most apps reading OTP messages programmatically will see a three-hour delay. Move to the **SMS Retriever** or **SMS User Consent** APIs.
+- **Cleartext is on its way out.** `android:usesCleartextTraffic` will be deprecated. Move to a Network Security Configuration now.
+- **Password fields.** The "Show passwords" setting is now split between touch and physical keyboard input. Custom password fields should read `ShowSecretsSetting`.
+- **Post-quantum APK signing.** The new v3.2 signature scheme pairs a classical signature with an ML-DSA one.
+
+## 4. Background audio and memory limits
+
+Audio playback, audio focus requests and volume changes now **fail silently** if your app isn't in a valid lifecycle state. If you play audio in the background, make sure it runs from a proper media foreground service.
+
+Android 17 also adds **app memory limits**. If the system kills your app for using too much memory, `ApplicationExitInfo.getDescription()` contains `"MemoryLimiter"`. Log it:
+
+```kotlin
+val am = context.getSystemService(ActivityManager::class.java)
+am.getHistoricalProcessExitReasons(context.packageName, 0, 10)
+    .filter { it.description?.contains("MemoryLimiter") == true }
+    .forEach { Log.w("Exit", "Killed by memory limiter at ${it.timestamp}") }
+```
+
+`ProfilingManager` gets new triggers (`TRIGGER_TYPE_ANOMALY`, cold start, OOM and excessive CPU) so you can capture heap dumps and traces from real users.
+
+## 5. New APIs worth using
+
+**System location button.** A system-rendered button, behind the `USE_LOCATION_BUTTON` permission, grants precise location for the session with **no permission dialog**. It works well for "use my current location" flows.
+
+**Photo picker customization.** `PhotoPickerUiCustomizationParams` lets you switch the grid to a 9:16 portrait aspect ratio. It's handy for reels and story-style apps.
+
+**Contacts picker.** `ACTION_PICK_CONTACTS` gives session-based access to only the fields the user shares, instead of the full `READ_CONTACTS` permission.
+
+**Alarms without PendingIntents.** A new `setExactAndAllowWhileIdle` overload accepts an `OnAlarmListener`, so you need fewer wakelocks and less boilerplate.
+
+**Camera and media.**
+- `CameraCaptureSession.updateOutputConfigurations()` lets you switch use cases without closing the session.
+- `ImageFormat.RAW14`, vendor extension checks with `isExtensionSupported(int)`, and APIs to tell built-in, USB and virtual cameras apart.
+- `MediaRecorder.setVideoEncodingQuality()` for constant-quality recording, VVC (H.266) support, and an extended HE-AAC encoder.
+
+**Windowing and multi-device.**
+- **Bubbles** are now a full windowing mode, with a bubble bar on large screens.
+- **Handoff API** (`Activity.setHandoffEnabled`) continues a task on another device.
+- **Pinned windows** in desktop mode keep a window interactive and always on top.
+- Widgets on external displays get `OPTION_APPWIDGET_DISPLAY_ID` and DP/SP padding.
+
+**Platform.** ART adds generational garbage collection, OpenJDK 21 and 25 APIs arrive, and ICU 78 brings Unicode 17.
+
+## Migration checklist for targetSdk 37
+
+1. Run the app on a tablet and a foldable emulator with orientation unlocked. Fix every broken layout.
+2. Remove any code that depends on a restart after keyboard or UI mode changes.
+3. Audit LAN traffic and request `ACCESS_LOCAL_NETWORK` only where needed.
+4. Mark dynamically loaded `.so` files read-only.
+5. Replace SMS inbox reading with SMS Retriever.
+6. Move cleartext exceptions into `network_security_config.xml`.
+7. Check background audio paths and log `MemoryLimiter` exits.
+8. Try the location button and photo picker customization where they fit.
+
+Android 17 is mostly about making apps behave well everywhere: large screens, desktops, and multiple devices. Do the adaptive layout work first, because everything else is a small fix by comparison.
