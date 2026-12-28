@@ -27,6 +27,8 @@ android {
 
 Use the `-optimize` file. The older `proguard-android.txt` contains `-dontoptimize`, which switches off a large part of the benefit.
 
+<img src="/blog/r8-proguard-rules-android-guide/diagram.jpg" alt="The R8 process: shrink, optimise and obfuscate Android code" width="1200" height="437" loading="lazy" />
+
 ## What R8 can't see
 
 R8 follows references from your entry points. Code reached by **reflection** has no visible reference, so R8 may remove or rename it. The usual suspects:

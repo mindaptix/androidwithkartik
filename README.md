@@ -53,6 +53,10 @@ published: true # optional, defaults to true
 Until then it is hidden from the blog, sitemap and RSS and its URL is not found. It then appears by itself, usually
 within about 30 minutes, with no further deploy. Link only to posts with an earlier date.
 
+**Images:** add an entry for the slug to `scripts/blog-images/posts.json`, then run
+`node scripts/blog-images/make.cjs <slug>`. It draws `public/blog/<slug>/cover.jpg` (used on the blog page, in the post
+and as the share image) and `diagram.jpg`, which you place in the post with an `<img>` tag that has `alt`, `width` and `height`.
+
 ### Scripts
 
 - `scripts/grade-photos.py` — theme colour grade for photos (`python3 scripts/grade-photos.py <map.txt> <out_dir> <tmp_dir>`)

@@ -94,6 +94,16 @@ export default async function BlogIndexPage() {
                   href={`/blog/${p.slug}`}
                   className="activity-in group relative flex flex-col overflow-hidden rounded-[28px] border border-white/60 bg-white/90 text-slate-900 shadow-[0_24px_60px_rgba(15,20,50,0.25)] backdrop-blur-md transition-transform hover:-translate-y-1"
                 >
+                  {p.cover ? (
+                    <Image
+                      src={p.cover}
+                      alt=""
+                      width={1200}
+                      height={630}
+                      sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
+                      className="h-auto w-full"
+                    />
+                  ) : (
                   <div
                     className="relative h-28 overflow-hidden"
                     style={{ background: `radial-gradient(circle at 20% 30%, ${c}55, transparent 60%), radial-gradient(circle at 90% 90%, ${ACCENTS[(i + 1) % 4]}40, transparent 60%), #f8fafc` }}
@@ -102,6 +112,7 @@ export default async function BlogIndexPage() {
                       {String(i + 1).padStart(2, "0")}
                     </span>
                   </div>
+                  )}
                   <div className="flex flex-1 flex-col p-6">
                     <p className="font-mono text-xs font-semibold text-slate-500">
                       {formatPostDate(p.date)} ·{" "}

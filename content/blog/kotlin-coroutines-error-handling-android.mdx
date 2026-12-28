@@ -77,6 +77,8 @@ suspend fun loadHome(): Home = supervisorScope {
 }
 ```
 
+<img src="/blog/kotlin-coroutines-error-handling-android/diagram.jpg" alt="How coroutineScope and supervisorScope behave when one child coroutine fails" width="1200" height="494" loading="lazy" />
+
 ## Rule 4: Flow has its own operator
 
 `catch` handles failures from **upstream** only:

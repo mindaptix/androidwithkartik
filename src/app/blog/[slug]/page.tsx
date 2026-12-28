@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { compileMDX } from "next-mdx-remote/rsc";
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/Container";
 import { StoryShell } from "@/components/journey/StoryShell";
@@ -22,8 +23,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getLivePost(slug);
   if (!post) return {};
-  const { title, description, tags, date } = post.frontmatter;
-  return pageMetadata({ path: `/blog/${slug}`, title, absoluteTitle: true, description, keywords: tags, publishedTime: date });
+  const { title, description, tags, date, cover } = post.frontmatter;
+  return pageMetadata({ path: `/blog/${slug}`, title, absoluteTitle: true, description, keywords: tags, publishedTime: date, image: cover });
 }
 
 export default async function BlogPostPage({
@@ -61,7 +62,7 @@ export default async function BlogPostPage({
             headline: post.frontmatter.title,
             description: post.frontmatter.description,
             datePublished: post.frontmatter.date,
-            image: `${siteConfig.url}/opengraph-image`,
+            image: `${siteConfig.url}${post.frontmatter.cover ?? "/opengraph-image"}`,
             keywords: tags.join(", "),
             mainEntityOfPage: url,
             author: { "@type": "Person", "@id": PERSON_ID, name: "Kartik Setia", url: `${siteConfig.url}/biography` },
@@ -104,7 +105,18 @@ export default async function BlogPostPage({
               Originally published on Medium ↗
             </a>
           ) : null}
-          <div className="prose prose-slate mt-8 max-w-none prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-a:font-semibold prose-a:text-[#188038] prose-code:text-[#188038] prose-pre:rounded-2xl prose-pre:bg-slate-900 [&_pre_code]:text-slate-100">
+          {post.frontmatter.cover ? (
+            <Image
+              src={post.frontmatter.cover}
+              alt={`${post.frontmatter.title} (cover image)`}
+              width={1200}
+              height={630}
+              priority
+              sizes="(min-width: 768px) 704px, 100vw"
+              className="mt-6 h-auto w-full rounded-2xl border-2 border-slate-900"
+            />
+          ) : null}
+          <div className="prose prose-img:h-auto prose-img:w-full prose-img:rounded-2xl prose-img:border prose-img:border-slate-200 prose-slate mt-8 max-w-none prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-a:font-semibold prose-a:text-[#188038] prose-code:text-[#188038] prose-pre:rounded-2xl prose-pre:bg-slate-900 [&_pre_code]:text-slate-100">
             {content}
           </div>
           {post.frontmatter.medium ? (

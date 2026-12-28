@@ -54,6 +54,8 @@ fun onPullToRefresh() {
 
 With the default `replay = 0`, an event emitted while **nobody is collecting is lost**. During rotation there is a short moment when your screen isn't collecting. That is the trap.
 
+<img src="/blog/stateflow-vs-sharedflow-android/diagram.jpg" alt="Comparison of StateFlow and SharedFlow in Android" width="1200" height="539" loading="lazy" />
+
 ## What about one-off events?
 
 Navigation and snackbars are where teams argue. The most predictable option is to make the event part of the state and clear it when the UI has handled it:

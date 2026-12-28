@@ -46,6 +46,8 @@ Modifier.offset { IntOffset(x = 0, y = scroll.value) }
 
 `graphicsLayer { }` and `drawBehind { }` offer the same benefit for alpha, rotation and colour.
 
+<img src="/blog/jetpack-compose-recomposition-performance/diagram.jpg" alt="The three Jetpack Compose phases, composition, layout and drawing, and what a state read in each one costs" width="1200" height="407" loading="lazy" />
+
 ## Step 4: Use derivedStateOf when many changes give one answer
 
 ```kotlin

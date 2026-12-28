@@ -11,6 +11,7 @@ export function pageMetadata({
   keywords,
   absoluteTitle = false,
   publishedTime,
+  image = "/opengraph-image",
 }: {
   path: string;
   title: string;
@@ -20,8 +21,10 @@ export function pageMetadata({
   absoluteTitle?: boolean;
   /** Set for articles. */
   publishedTime?: string;
+  /** Share image, 1200x630. */
+  image?: string;
 }): Metadata {
-  const images = [{ url: "/opengraph-image", width: 1200, height: 630, alt: title }];
+  const images = [{ url: image, width: 1200, height: 630, alt: title }];
   const shared = { title, description, url: path, siteName: siteConfig.name, images };
   return {
     title: absoluteTitle ? { absolute: title } : title,
@@ -31,7 +34,7 @@ export function pageMetadata({
     openGraph: publishedTime
       ? { ...shared, type: "article", publishedTime, authors: [`${siteConfig.url}/biography`] }
       : { ...shared, type: "website" },
-    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 

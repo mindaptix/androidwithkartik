@@ -80,6 +80,8 @@ val recording = pending.start(ContextCompat.getMainExecutor(context)) { event ->
 
 Keep the `Recording` object: you need it for `pause()`, `resume()` and `stop()`. If it is garbage collected, the recording stops.
 
+<img src="/blog/camerax-video-recording-kotlin/diagram.jpg" alt="CameraX video recording events from prepareRecording to Finalize" width="1200" height="407" loading="lazy" />
+
 ## Finalize is the event that matters
 
 The file is not ready when you call `stop()`. It is ready when `Finalize` arrives. Don't upload, play or navigate based on it before then.

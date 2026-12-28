@@ -17,10 +17,17 @@ export type BlogFrontmatter = {
 
 export type BlogPost = BlogFrontmatter & {
   slug: string;
+  /** /blog/<slug>/cover.jpg when that file exists in public. */
+  cover?: string;
   readingMinutes: number;
 };
 
 const CONTENT_DIR = path.join(process.cwd(), "content", "blog");
+
+function findCover(slug: string) {
+  const src = `/blog/${slug}/cover.jpg`;
+  return fs.existsSync(path.join(process.cwd(), "public", src)) ? src : undefined;
+}
 
 function getMdxFiles() {
   if (!fs.existsSync(CONTENT_DIR)) return [];
@@ -46,6 +53,7 @@ function getAllPosts(): BlogPost[] {
 
       return {
         slug,
+        cover: findCover(slug),
         title: fm.title ?? slug,
         description: fm.description ?? "",
         date: fm.date ?? new Date().toISOString(),
@@ -106,6 +114,7 @@ function getRawPostBySlug(slug: string): { frontmatter: BlogPost; body: string }
   const rt = readingTime(content);
   const frontmatter: BlogPost = {
     slug,
+    cover: findCover(slug),
     title: fm.title ?? slug,
     description: fm.description ?? "",
     date: fm.date ?? new Date().toISOString(),

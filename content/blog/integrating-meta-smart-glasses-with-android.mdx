@@ -46,6 +46,8 @@ Your ViewModel picks the source, and the form screen only sees `CaptureResult`. 
 - **Testability.** A `FakeCaptureSource` lets you write UI and ViewModel tests with no hardware.
 - **SDK upgrades stay local.** Breaking changes touch one class, not twenty screens.
 
+<img src="/blog/integrating-meta-smart-glasses-with-android/diagram.jpg" alt="Architecture diagram: Meta glasses and phone camera behind one CaptureSource interface" width="1200" height="407" loading="lazy" />
+
 ## A recoverable camera state machine
 
 Wearable connections are not like a phone camera. Bluetooth drops, the companion app is killed in the background, the glasses go into the case, and the battery dies mid-video. If you track this with a few booleans, you will end up with “stuck” states that only an app restart fixes.
