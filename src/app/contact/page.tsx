@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { ContactForm } from "@/components/ContactForm";
 import { Container } from "@/components/Container";
@@ -5,10 +6,13 @@ import { StoryShell } from "@/components/journey/StoryShell";
 import { Kicker, StoryCard } from "@/components/journey/StoryUI";
 import { siteConfig } from "@/lib/site";
 
-export const metadata = {
-  title: "Contact",
-  description: "Get in touch with Kartik Setia — Android roles, speaking, mentoring or collaboration. Email kartiksetia@gmail.com or use the contact form.",
-};
+export const metadata = pageMetadata({
+  path: "/contact",
+  title: "Contact an Android App Developer",
+  description:
+    "Talk to Kartik Setia about a mobile app development project, an Android role, speaking or mentoring. Use the form or email kartiksetia@gmail.com.",
+  keywords: ["hire Android developer", "contact Android app developer", "mobile app development enquiry"],
+});
 
 const elsewhere = [
   { label: "LinkedIn", href: siteConfig.links.linkedin, icon: "linkedin" },
@@ -26,10 +30,10 @@ export default function ContactPage() {
             <div className="space-y-6">
               <Kicker n={1} label="Contact" note="Roles · Talks · Mentoring" color="#34A853" />
               <h1 className="font-display text-5xl font-bold leading-[0.98] tracking-tight sm:text-6xl">
-                Let’s <span className="font-serif text-[1.1em] font-normal italic text-[#34A853]">talk</span>.
+                Let’s talk about your <span className="font-serif text-[1.1em] font-normal italic text-[#34A853]">app</span>.
               </h1>
               <p className="max-w-md text-base leading-relaxed text-slate-600 sm:text-lg">
-                An Android role, a talk at your meetup, a hackathon jury, or just a question about Compose — drop a line.
+                A mobile app to build, an Android role, a talk at your meetup, a hackathon jury, or just a question about Compose — drop a line.
               </p>
 
               <a

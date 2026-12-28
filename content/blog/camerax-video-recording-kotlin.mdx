@@ -1,0 +1,119 @@
+---
+title: "CameraX Video Recording in Kotlin: A Practical Guide"
+description: "Record video on Android with CameraX and Kotlin: set up Recorder and VideoCapture, choose quality with fallbacks, handle audio, lifecycle, storage and errors."
+date: "2027-01-06T09:00:00+05:30"
+tags: ["android", "camerax", "kotlin", "video"]
+published: true
+---
+
+Video capture has been a large part of my work on Vyn SmartVideoNotes. CameraX takes away most of the device-specific pain of Camera2, but there are still decisions that separate a demo from an app people trust with a recording they can't repeat.
+
+## Dependencies and permissions
+
+```kotlin
+dependencies {
+    val camerax = "1.7.0" // check for the latest stable release
+    implementation("androidx.camera:camera-camera2:$camerax")
+    implementation("androidx.camera:camera-lifecycle:$camerax")
+    implementation("androidx.camera:camera-video:$camerax")
+    implementation("androidx.camera:camera-compose:$camerax")
+}
+```
+
+You need `CAMERA`, plus `RECORD_AUDIO` if you want sound. Ask when the user taps record, not at launch, so the reason is obvious.
+
+## Choose quality with a fallback
+
+Not every camera supports every resolution. Give CameraX an ordered list and a fallback:
+
+```kotlin
+val recorder = Recorder.Builder()
+    .setQualitySelector(
+        QualitySelector.fromOrderedList(
+            listOf(Quality.FHD, Quality.HD, Quality.SD),
+            FallbackStrategy.lowerQualityOrHigherThan(Quality.SD),
+        )
+    )
+    .build()
+
+val videoCapture = VideoCapture.withOutput(recorder)
+```
+
+Full HD is a sensible default for most business apps. 4K files are large, slow to upload and hard on storage.
+
+## Bind to the lifecycle
+
+```kotlin
+val provider = ProcessCameraProvider.awaitInstance(context)
+provider.unbindAll()
+provider.bindToLifecycle(
+    lifecycleOwner,
+    CameraSelector.DEFAULT_BACK_CAMERA,
+    preview,
+    videoCapture,
+)
+```
+
+CameraX opens and closes the camera with the lifecycle. The consequence is that a recording stops when the user leaves the screen, so plan for that.
+
+## Record
+
+```kotlin
+val file = File(context.filesDir, "clip-${System.currentTimeMillis()}.mp4")
+val options = FileOutputOptions.Builder(file)
+    .setFileSizeLimit(500L * 1024 * 1024)
+    .build()
+
+val pending = videoCapture.output.prepareRecording(context, options)
+if (hasAudioPermission) pending.withAudioEnabled()
+
+val recording = pending.start(ContextCompat.getMainExecutor(context)) { event ->
+    when (event) {
+        is VideoRecordEvent.Start -> onStarted()
+        is VideoRecordEvent.Status ->
+            onProgress(event.recordingStats.recordedDurationNanos)
+        is VideoRecordEvent.Finalize ->
+            if (event.hasError()) onFinalizeError(event, file) else onSaved(file)
+    }
+}
+```
+
+Keep the `Recording` object: you need it for `pause()`, `resume()` and `stop()`. If it is garbage collected, the recording stops.
+
+## Finalize is the event that matters
+
+The file is not ready when you call `stop()`. It is ready when `Finalize` arrives. Don't upload, play or navigate based on it before then.
+
+An error doesn't always mean the video is lost, either. If the size limit is reached or the camera closes, you may still have a playable file:
+
+```kotlin
+fun onFinalizeError(event: VideoRecordEvent.Finalize, file: File) {
+    when (event.error) {
+        VideoRecordEvent.Finalize.ERROR_FILE_SIZE_LIMIT_REACHED,
+        VideoRecordEvent.Finalize.ERROR_SOURCE_INACTIVE -> onSaved(file)
+        VideoRecordEvent.Finalize.ERROR_INSUFFICIENT_STORAGE -> showStorageMessage()
+        else -> showGenericError()
+    }
+}
+```
+
+Saving a partial clip is almost always kinder than deleting it.
+
+## App storage or gallery?
+
+Use `FileOutputOptions` with your private folder when the video belongs to your app. Use `MediaStoreOutputOptions` when the user expects it in their gallery. Private files are removed when the app is uninstalled.
+
+## Test on real devices
+
+- An incoming call while recording
+- Almost full storage
+- Rotation before and during recording
+- A long recording on a warm phone
+- Front camera, and devices with only one camera
+- Audio permission denied
+
+Emulators won't show you these problems. A drawer of old phones will.
+
+## After recording
+
+Upload with WorkManager so it survives the app closing, and use resumable uploads for big files. The outbox idea from my [offline-first guide](/blog/offline-first-android-app-room-workmanager) works well for clips. The official [CameraX video guide](https://developer.android.com/media/camera/camerax/video-capture) covers further options.

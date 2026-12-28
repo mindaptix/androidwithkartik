@@ -1,0 +1,62 @@
+---
+title: "Native Android vs Flutter, React Native and Kotlin Multiplatform"
+description: "Native Android or cross-platform? A practical comparison of Kotlin, Kotlin Multiplatform, Flutter and React Native for business owners and technical leads."
+date: "2027-01-03T09:00:00+05:30"
+tags: ["android", "kotlin-multiplatform", "app-development", "cross-platform"]
+published: true
+---
+
+Choosing how to build a mobile app is partly technical and mostly about your team, your users and the next three years. I'm an Android engineer, so I have a bias. I'll try to be fair anyway.
+
+## The four options in plain words
+
+**Native Android (Kotlin and Jetpack Compose).** One app for Android with full access to the platform. An iPhone app is a separate project in Swift.
+
+**Kotlin Multiplatform (KMP).** Share logic such as networking, storage and rules in Kotlin. Keep a native interface on each platform, or share that too with Compose Multiplatform.
+
+**Flutter.** One Dart codebase that draws its own interface on every platform.
+
+**React Native.** One JavaScript or TypeScript codebase that uses native components underneath.
+
+## Questions that decide it
+
+### Do you need both platforms on day one?
+
+If your users are mostly on Android, such as field staff with company phones, native Android is the simplest thing that works. If you must launch on both with a small team, a cross-platform option deserves a serious look.
+
+### How close to the hardware is the app?
+
+Camera pipelines, video processing, Bluetooth, background work, widgets and wearables favour native or KMP. Flutter and React Native can reach all of these, but often through plugins or native code that you will then maintain.
+
+### Who will maintain it?
+
+This is the question people skip. A web team that knows React will move fast in React Native. A Kotlin team will feel at home with KMP. The best framework is one your team can still debug in two years.
+
+### How custom is the design?
+
+Flutter is strong when you want the same branded look everywhere. If you want each app to feel at home on its platform, native interfaces do that with less effort.
+
+### Do you already have an app?
+
+Then don't start over by default. KMP can be added to an existing Android app one module at a time. A rewrite in any framework delays new features for months while users see nothing new.
+
+## Where each one fits
+
+- **Native Android:** Android-first products, camera, video, hardware, or new platform features
+- **KMP:** an existing Kotlin app that needs iOS, or complicated rules that must match on both platforms
+- **Flutter:** a new product on both platforms with a strong custom design
+- **React Native:** a team with solid React skills and an app of mostly lists, forms and content
+
+## Common myths
+
+**"Cross-platform halves the cost."** You save on duplicated screens. You still test on two platforms, publish to two stores and handle two sets of rules.
+
+**"Cross-platform apps are always slow."** Well-built ones are fine for most business apps. Poorly built native apps are slow too.
+
+**"Native is only for big companies."** For an Android-only product, native may well be the *smaller* project.
+
+## A low-risk way to decide
+
+List the three hardest features in your app. Build the hardest one as a small prototype in the option you prefer, on a real mid-range phone. A week spent like that is worth more than any comparison article, including this one.
+
+It also helps to understand [what drives app development cost](/blog/android-app-development-cost) first. If KMP sounds like a fit, here is [how I approach Kotlin Multiplatform apps](/services/kotlin-multiplatform-app-development).

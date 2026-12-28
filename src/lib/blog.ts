@@ -2,11 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import readingTime from "reading-time";
+import { cacheLife } from "next/cache";
 
 export type BlogFrontmatter = {
   title: string;
   description: string;
-  date: string; // ISO
+  /** ISO date. A future date (with time and offset) schedules the post: it goes live by itself, no deploy needed. */
+  date: string;
   tags?: string[];
   published?: boolean;
   /** Original article on Medium, if it was first published there. */
@@ -27,7 +29,8 @@ function getMdxFiles() {
     .filter((f) => f.endsWith(".mdx") || f.endsWith(".md"));
 }
 
-export function getAllPosts(): BlogPost[] {
+/** Every publishable post, including ones scheduled for later. Pages should use getLivePosts(). */
+function getAllPosts(): BlogPost[] {
   const files = getMdxFiles();
   const posts = files
     .map((file) => {
@@ -59,11 +62,35 @@ export function getAllPosts(): BlogPost[] {
   );
 }
 
-export function getPostSlugs() {
-  return getAllPosts().map((p) => p.slug);
+function isLive(date: string) {
+  return new Date(date).getTime() <= Date.now();
 }
 
-export function getRawPostBySlug(slug: string): { frontmatter: BlogPost; body: string } {
+/** Posts whose date has arrived. Rechecked every few minutes so scheduled posts appear on time. */
+export async function getLivePosts(): Promise<BlogPost[]> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 300, expire: 1800 });
+  return getAllPosts().filter((p) => isLive(p.date));
+}
+
+/** The post, or null when it doesn't exist, is a draft, or isn't due yet. */
+export async function getLivePost(slug: string): Promise<{ frontmatter: BlogPost; body: string } | null> {
+  "use cache";
+  cacheLife({ stale: 300, revalidate: 300, expire: 1800 });
+  if (!getAllPosts().some((p) => p.slug === slug && isLive(p.date))) return null;
+  return getRawPostBySlug(slug);
+}
+
+export function formatPostDate(date: string, month: "short" | "long" = "short") {
+  return new Date(date).toLocaleDateString("en-GB", {
+    year: "numeric",
+    month,
+    day: "2-digit",
+    timeZone: "Asia/Kolkata",
+  });
+}
+
+function getRawPostBySlug(slug: string): { frontmatter: BlogPost; body: string } {
   const candidates = [
     path.join(CONTENT_DIR, `${slug}.mdx`),
     path.join(CONTENT_DIR, `${slug}.md`),

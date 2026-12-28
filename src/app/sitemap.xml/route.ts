@@ -1,12 +1,14 @@
-import { getAllPosts } from "@/lib/blog";
+import { getLivePosts } from "@/lib/blog";
+import { servicePages } from "@/data/services";
 import { siteConfig } from "@/lib/site";
 
 const staticRoutes = ["/", "/biography", "/skills", "/activities", "/organization", "/education", "/work", "/travels", "/blog", "/contact"];
+const serviceRoutes = ["/services", ...servicePages.map((s) => `/services/${s.slug}`)];
 
 export async function GET() {
-  const posts = getAllPosts();
+  const posts = await getLivePosts();
   const urls = [
-    ...staticRoutes.map((path) => ({ path, lastmod: new Date().toISOString() })),
+    ...[...staticRoutes, ...serviceRoutes].map((path) => ({ path, lastmod: undefined })),
     ...posts.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.date })),
   ];
 
@@ -14,8 +16,7 @@ export async function GET() {
     .map(
       (u) => `
   <url>
-    <loc>${siteConfig.url}${u.path}</loc>
-    <lastmod>${new Date(u.lastmod).toISOString()}</lastmod>
+    <loc>${siteConfig.url}${u.path}</loc>${u.lastmod ? `\n    <lastmod>${new Date(u.lastmod).toISOString()}</lastmod>` : ""}
   </url>`,
     )
     .join("\n");

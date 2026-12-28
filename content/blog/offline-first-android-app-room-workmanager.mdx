@@ -1,0 +1,133 @@
+---
+title: "Offline-First Android App with Room, Flow and WorkManager"
+description: "Build an offline-first Android app in Kotlin: Room as the single source of truth, an outbox for pending changes, WorkManager sync, and simple conflict rules."
+date: "2027-01-02T09:00:00+05:30"
+tags: ["android", "offline-first", "room", "workmanager", "kotlin", "architecture"]
+published: true
+---
+
+Lifts, basements, trains and rural sites all have one thing in common: your app will be opened there. An offline-first app treats the network as a bonus. The idea is simple: **the screen reads only from the local database**, and syncing happens separately.
+
+## The shape
+
+1. The UI observes Room.
+2. User actions write to Room straight away.
+3. A worker sends pending changes to the server.
+4. Server updates are written to Room, and the UI updates by itself.
+
+The UI never waits for the network and never has two sources to reconcile.
+
+## Store the sync state with the data
+
+```kotlin
+enum class SyncState { SYNCED, PENDING, FAILED }
+
+@Entity(tableName = "notes")
+data class NoteEntity(
+    @PrimaryKey val id: String,
+    val text: String,
+    val updatedAt: Long,
+    val syncState: SyncState,
+)
+```
+
+Create the `id` on the device with `UUID.randomUUID().toString()`. If you wait for a server ID, you can't create anything offline.
+
+```kotlin
+@Dao
+interface NoteDao {
+    @Query("SELECT * FROM notes ORDER BY updatedAt DESC")
+    fun observeAll(): Flow<List<NoteEntity>>
+
+    @Upsert
+    suspend fun upsert(note: NoteEntity)
+
+    @Query("SELECT * FROM notes WHERE syncState != 'SYNCED'")
+    suspend fun unsynced(): List<NoteEntity>
+
+    @Query("UPDATE notes SET syncState = 'SYNCED' WHERE id = :id AND updatedAt = :version")
+    suspend fun markSynced(id: String, version: Long)
+}
+```
+
+Notice `updatedAt = :version`. If the user edits the note while the upload is running, the row stays pending and the newer text is sent next time. Leaving that check out silently loses edits.
+
+## Write locally, then schedule
+
+```kotlin
+class NoteRepository(
+    private val dao: NoteDao,
+    private val workManager: WorkManager,
+) {
+    val notes: Flow<List<NoteEntity>> = dao.observeAll()
+
+    suspend fun save(id: String, text: String) {
+        dao.upsert(NoteEntity(id, text, System.currentTimeMillis(), SyncState.PENDING))
+        scheduleSync()
+    }
+
+    private fun scheduleSync() {
+        val request = OneTimeWorkRequestBuilder<SyncWorker>()
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build()
+            )
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+
+        workManager.enqueueUniqueWork(
+            "note-sync",
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            request,
+        )
+    }
+}
+```
+
+`APPEND_OR_REPLACE` makes sure an edit saved while a sync is running still gets its own run.
+
+## The worker
+
+```kotlin
+class SyncWorker(
+    context: Context,
+    params: WorkerParameters,
+    private val dao: NoteDao,
+    private val api: NoteApi,
+) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result = try {
+        dao.unsynced().forEach { note ->
+            api.put(note.id, note.text, note.updatedAt)
+            dao.markSynced(note.id, note.updatedAt)
+        }
+        Result.success()
+    } catch (e: IOException) {
+        Result.retry()
+    }
+}
+```
+
+The constructor needs a custom `WorkerFactory`, or Hilt's `@HiltWorker`. Make the server call **idempotent**: using `PUT` with a client-made ID means a repeated request does no harm.
+
+## Decide the conflict rule early
+
+- **Last write wins** is fine for personal notes and settings.
+- **Server wins** suits prices and stock.
+- **Ask the user** is right when both versions are valuable.
+
+Device clocks can be wrong, so for shared data prefer a version number issued by the server. This is a product decision, so settle it with the product owner.
+
+## Tell the user
+
+Show a quiet "Waiting to sync" label for pending rows and a retry button for failed ones. People forgive slow syncing. They don't forgive losing work.
+
+## Test the unpleasant cases
+
+- Airplane mode, edit, kill the app, reopen, reconnect
+- Edit during an upload
+- Server error in the middle of a batch
+- Two devices editing the same record
+
+For more detail, read Google's [offline-first guide](https://developer.android.com/topic/architecture/data-layer/offline-first). If the difference between a cold `Flow` and UI state is unclear, see [StateFlow vs SharedFlow](/blog/stateflow-vs-sharedflow-android).

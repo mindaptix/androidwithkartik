@@ -1,0 +1,114 @@
+---
+title: "Android App Security Checklist for Developers and App Owners"
+description: "An Android app security checklist covering token storage, network security, exported components, WebView, API keys, logging, Play Integrity and dependencies."
+date: "2027-01-10T09:00:00+05:30"
+tags: ["android", "security", "kotlin", "app-development"]
+published: true
+---
+
+Most Android security problems aren't clever attacks. They are an exported activity nobody remembered, a token in a log file, or an API key inside the APK. Here is a checklist you can work through in an afternoon.
+
+## Assume the app can be read
+
+Anyone can download your APK and decompile it. R8 makes that slower, not impossible. So:
+
+- **Never ship a secret.** A payment secret key or an admin token in the app is already public.
+- Call paid or sensitive services through **your own backend**.
+- Restrict client keys, such as Maps, by package name and signing certificate.
+- Enforce prices, permissions and limits **on the server**.
+
+## Store less, and store it well
+
+Files in internal storage are private to your app and are enough for most data. For tokens, encrypt with a key kept in the **Android Keystore**. Note that `EncryptedSharedPreferences`, from the `security-crypto` library, is **deprecated**, so don't start new work with it. Common replacements are DataStore with a library such as Tink, or using the Keystore directly.
+
+Check backups as well. If a token file is included in cloud backup, exclude it in your data extraction rules:
+
+```xml
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="datastore/session.preferences_pb" />
+    </cloud-backup>
+</data-extraction-rules>
+```
+
+## Lock down the manifest
+
+Every exported component is a door. Review each one with `android:exported="true"`:
+
+- Does another app really need to open it?
+- Does it check the data it receives?
+- Could it need a permission?
+
+```xml
+<activity
+    android:name=".InternalToolsActivity"
+    android:exported="false" />
+```
+
+Treat **deep links** as untrusted input. A link such as `app://pay?amount=1` must never do something without the user confirming it. Use verified App Links for your own domain, as described in my [deep linking post](/blog/smart-way-to-integrate-deep-linking-in-android).
+
+For `PendingIntent`, use `FLAG_IMMUTABLE` unless you have a clear reason not to.
+
+## Network
+
+- Use HTTPS everywhere and block cleartext:
+
+```xml
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>
+```
+
+- Never add a `TrustManager` that accepts every certificate, not even "just for testing". It has a habit of reaching production.
+- Consider certificate pinning only if you can rotate pins safely. An expired pin locks out every user at once.
+
+## WebView
+
+If you load web content, keep it on a short leash:
+
+- Turn on JavaScript only when it's needed
+- Load only your own trusted domains, and open everything else in the browser
+- Expose as little as possible with `addJavascriptInterface`
+- Leave file access off
+
+## Logs, screenshots and the clipboard
+
+- Remove request and response logging from release builds. HTTP loggers love to print auth headers.
+- Check what your crash and analytics tools collect.
+- For screens with sensitive data, set `FLAG_SECURE` to block screenshots and hide the preview in recent apps.
+
+```kotlin
+window.setFlags(
+    WindowManager.LayoutParams.FLAG_SECURE,
+    WindowManager.LayoutParams.FLAG_SECURE,
+)
+```
+
+## Sign-in
+
+- Use **Credential Manager** with passkeys where you can
+- Keep access tokens short-lived, and let the server revoke refresh tokens
+- Use `BiometricPrompt` with a `CryptoObject` when biometrics protect real data. A plain yes or no result can be bypassed on a compromised device.
+
+## Check who is calling your API
+
+The [Play Integrity API](https://developer.android.com/google/play/integrity) helps your server judge whether a request comes from your genuine app on a genuine device. Verify the result on the server, and use it as one signal among several.
+
+## Dependencies and build
+
+- Update libraries regularly, and remove ones you no longer use
+- Keep the upload key and passwords out of Git
+- Limit who can publish in Play Console, and turn on two-step verification
+- Ask what data each new SDK collects
+
+## If you own the app but don't write the code
+
+Ask your developer these five questions:
+
+1. Are there any secrets in the app?
+2. Where are login tokens stored?
+3. Which components are exported, and why?
+4. Who has the signing key and Play Console access?
+5. When were the libraries last updated?
+
+Clear answers are a good sign. For a formal standard, look at [OWASP MASVS](https://mas.owasp.org/MASVS/). If you'd like a second pair of eyes on your app, I offer [code reviews for Android teams](/services/hire-android-developer).

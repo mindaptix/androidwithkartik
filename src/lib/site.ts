@@ -2,9 +2,9 @@ export const siteConfig = {
   name: "AndroidWithKartik",
   /** Shown as the domain in the logo and share images. */
   domain: "AndroidWithKartik.com",
-  title: "AndroidWithKartik — Kartik Setia, Senior Android Engineer",
+  title: "Android & Mobile App Developer | Kartik Setia, AndroidWithKartik",
   description:
-    "Software Engineer (Android) with 10+ years of experience building Android applications and SDKs in Kotlin/Java.",
+    "Kartik Setia is a Senior Android Engineer with 10+ years in mobile app development. Android apps in Kotlin and Jetpack Compose, performance work, and app development services.",
   url: "https://androidwithkartik.com",
   email: "kartiksetia@gmail.com",
   /** Google Analytics 4 measurement ID (public, safe to commit). */

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { Container } from "@/components/Container";
 import { StoryShell } from "@/components/journey/StoryShell";
@@ -6,11 +7,12 @@ import { COUNTRIES, FlagCoin, type Code } from "@/components/TravelFlags";
 import { TravelStories, WhereAmIQuiz } from "@/components/TravelStories";
 import { siteConfig } from "@/lib/site";
 
-export const metadata = {
-  title: "Travels",
+export const metadata = pageMetadata({
+  path: "/travels",
+  title: "Travels: 10 Countries and Counting",
   description:
-    "Kartik Setia’s travels — 10 countries across Europe and Asia, postcards from the road and travel vlogs on YouTube (@iamkartiksetia).",
-};
+    "Kartik Setia’s travels: 10 countries across Europe and Asia, postcards from the road and travel vlogs on YouTube (@iamkartiksetia).",
+});
 
 const REGION: Record<Code, string> = {
   in: "Home",

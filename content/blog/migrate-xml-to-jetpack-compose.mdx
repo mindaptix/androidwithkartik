@@ -1,0 +1,109 @@
+---
+title: "Migrate XML Views to Jetpack Compose Without a Rewrite"
+description: "A step-by-step plan to migrate an Android app from XML views to Jetpack Compose: interop, theming, RecyclerView, fragments, navigation, testing and pitfalls."
+date: "2027-01-09T09:00:00+05:30"
+tags: ["android", "jetpack-compose", "migration", "kotlin", "material-3"]
+published: true
+---
+
+Rewriting a working app because the UI toolkit is old is a hard thing to justify. Luckily, you don't have to. Compose and Views run side by side, so you can migrate while still releasing features.
+
+## Before you begin
+
+Make sure your screens expose **state**, not commands. If a fragment sets text on twelve views from different callbacks, tidy that first by moving to a single UI state in the ViewModel. Compose then becomes the easy part. My post on [StateFlow vs SharedFlow](/blog/stateflow-vs-sharedflow-android) covers the pattern.
+
+Add Compose with the BOM, so the versions stay in step:
+
+```kotlin
+plugins {
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android { buildFeatures { compose = true } }
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:<latest>"))
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+}
+```
+
+## Step 1: Theme
+
+Write a Compose theme with your existing colours, type and shapes before any screen. If you skip this, every migrated screen looks slightly different from its neighbours, and people notice.
+
+## Step 2: Small shared pieces
+
+Pick a button, a badge or an empty state. Use it from XML through `ComposeView`:
+
+```kotlin
+binding.emptyState.apply {
+    setViewCompositionStrategy(
+        ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+    )
+    setContent {
+        AppTheme { EmptyState(message = "No orders yet") }
+    }
+}
+```
+
+That composition strategy matters in **fragments**. It ties the composition to the view's lifecycle.
+
+## Step 3: Whole screens
+
+Convert a screen when you are changing it anyway. Keep the fragment as a thin shell so navigation stays the same:
+
+```kotlin
+class OrdersFragment : Fragment() {
+    private val viewModel: OrdersViewModel by viewModels()
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, state: Bundle?,
+    ) = ComposeView(requireContext()).apply {
+        setViewCompositionStrategy(
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        setContent {
+            AppTheme {
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                OrdersScreen(uiState, onOrderClick = viewModel::open)
+            }
+        }
+    }
+}
+```
+
+Lists are where you gain the most: a `RecyclerView` with its adapter, view holders and diff callback becomes one `LazyColumn` with keys.
+
+## Step 4: Keep views that have no good replacement
+
+Some SDKs only offer a View. Wrap it:
+
+```kotlin
+AndroidView(
+    factory = { context -> LegacyChartView(context) },
+    update = { chart -> chart.setData(points) },
+    onRelease = { chart -> chart.dispose() },
+)
+```
+
+Create in `factory`, change in `update`. Creating objects inside `update` is a common source of jank.
+
+## Step 5: Navigation last
+
+Leave fragments and their navigation graph until most screens are Compose. Swapping navigation early means supporting two systems at the same time. When you do get there, look at Navigation 3, which is designed for Compose.
+
+## Pitfalls
+
+- **Two themes drifting apart.** Change colours in one shared place until the XML theme is gone.
+- **Nested scrolling.** Don't put a `LazyColumn` inside a vertically scrolling `ScrollView`.
+- **Judging speed in debug.** Compose debug builds are slow. Compare release builds.
+- **App size.** It grows while you ship both toolkits and settles as XML goes away.
+- **Lost test IDs.** UI tests that use view IDs need semantics or test tags.
+
+## Track the progress
+
+Count XML layouts once a month and agree on a simple rule: **new screens are Compose, changed screens are considered for Compose, untouched screens are left alone**. Some settings screen from 2019 may stay in XML forever, and that is fine.
+
+Google's [migration strategy](https://developer.android.com/develop/ui/compose/migrate/strategy) follows the same gradual route. If scrolling feels heavy afterwards, read about [fixing slow Compose screens](/blog/jetpack-compose-recomposition-performance). For help on a larger codebase, see my [Compose migration service](/services/jetpack-compose-development).

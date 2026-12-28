@@ -3,13 +3,17 @@ import Link from "next/link";
 import { Container } from "@/components/Container";
 import { StoryShell } from "@/components/journey/StoryShell";
 import { Kicker, StoryCard, WordStrip } from "@/components/journey/StoryUI";
-import { getAllPosts } from "@/lib/blog";
+import { formatPostDate, getLivePosts } from "@/lib/blog";
+import { pageMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 
-export const metadata = {
-  title: "Blog",
-  description: "Notes on Android engineering, performance, Droidcons and the occasional travel story — plus ways to get the latest feed.",
-};
+export const metadata = pageMetadata({
+  path: "/blog",
+  title: "Android Development Blog: Kotlin, Compose & App Guides",
+  description:
+    "A new Android article every day: Kotlin, Jetpack Compose, app performance, Play Store releases, and practical guides to planning and hiring for mobile app development.",
+  keywords: ["Android development blog", "Kotlin tutorials", "Jetpack Compose tutorials", "mobile app development guides"],
+});
 
 const ACCENTS = ["#34A853", "#4285F4", "#EA4335", "#F9AB00"];
 
@@ -20,8 +24,8 @@ const feeds = [
   { label: "YouTube", sub: "Travel vlogs", href: siteConfig.links.youtube, icon: "youtube", color: "#FF0000" },
 ];
 
-export default function BlogIndexPage() {
-  const posts = getAllPosts();
+export default async function BlogIndexPage() {
+  const posts = await getLivePosts();
 
   return (
     <StoryShell from={0.55} to={0.9} skyline="london" guide="Grab a chai, pick a post ☕">
@@ -31,10 +35,10 @@ export default function BlogIndexPage() {
             <div className="space-y-4">
               <Kicker n={1} label="Blog" note={`${posts.length} posts`} color="#4285F4" />
               <h1 className="font-display text-5xl font-bold leading-[0.98] tracking-tight sm:text-6xl">
-                Notes from the <span className="font-serif text-[1.1em] font-normal italic text-[#4285F4]">road</span>.
+                Android development <span className="font-serif text-[1.1em] font-normal italic text-[#4285F4]">blog</span>.
               </h1>
               <p className="max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                Android engineering, architecture and career notes — some first published on Medium, all collected here.
+                Kotlin, Jetpack Compose, performance, Play Store releases and mobile app development guides, with a new article every day. Some were first published on Medium.
               </p>
             </div>
 
@@ -100,7 +104,7 @@ export default function BlogIndexPage() {
                   </div>
                   <div className="flex flex-1 flex-col p-6">
                     <p className="font-mono text-xs font-semibold text-slate-500">
-                      {new Date(p.date).toLocaleDateString("en-GB", { year: "numeric", month: "short", day: "2-digit" })} ·{" "}
+                      {formatPostDate(p.date)} ·{" "}
                       {p.readingMinutes} min
                       {p.medium ? (
                         <span className="ml-2 rounded-full bg-black px-2 py-0.5 font-sans text-[10px] font-bold text-white">Medium</span>

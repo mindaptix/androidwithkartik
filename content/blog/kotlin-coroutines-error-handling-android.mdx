@@ -1,0 +1,144 @@
+---
+title: "Kotlin Coroutines Error Handling in Android, Without Surprises"
+description: "How exceptions really travel in Kotlin coroutines: launch vs async, supervisorScope, CancellationException, Flow catch, and a clean pattern for Android ViewModels."
+date: "2027-01-04T09:00:00+05:30"
+tags: ["android", "kotlin", "coroutines", "error-handling"]
+published: true
+---
+
+Coroutines make asynchronous code look simple, right up to the moment an exception crashes the app from a place you thought was covered. A few rules explain nearly everything.
+
+## Rule 1: Catch inside the coroutine
+
+This doesn't work:
+
+```kotlin
+try {
+    viewModelScope.launch { repo.load() }
+} catch (e: IOException) {
+    // never reached
+}
+```
+
+`launch` returns straight away, and the failure happens later. Put the `try` inside:
+
+```kotlin
+viewModelScope.launch {
+    try {
+        _state.update { it.copy(items = repo.load()) }
+    } catch (e: IOException) {
+        _state.update { it.copy(error = "Check your connection") }
+    }
+}
+```
+
+## Rule 2: Never swallow CancellationException
+
+When a scope is cancelled, suspending functions throw `CancellationException`. It is a signal, not an error. Catching `Exception`, or using `runCatching` around suspending code, traps it, and your coroutine continues after it should have stopped.
+
+```kotlin
+try {
+    repo.load()
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    showError(e)
+}
+```
+
+Better still, catch only what you expect, such as `IOException` and `HttpException`.
+
+## Rule 3: One failed child cancels its siblings
+
+```kotlin
+suspend fun loadHome(): Home = coroutineScope {
+    val profile = async { api.profile() }
+    val offers = async { api.offers() }
+    Home(profile.await(), offers.await())
+}
+```
+
+If `offers` fails, `profile` is cancelled and `loadHome` throws. That's right when you need both. Wrapping only `offers.await()` in `try` does **not** save you, because the failure has already cancelled the parent scope.
+
+When one part is optional, use `supervisorScope`:
+
+```kotlin
+suspend fun loadHome(): Home = supervisorScope {
+    val profile = async { api.profile() }
+    val offers = async { api.offers() }
+    Home(
+        profile = profile.await(),
+        offers = try {
+            offers.await()
+        } catch (e: IOException) {
+            emptyList()
+        },
+    )
+}
+```
+
+## Rule 4: Flow has its own operator
+
+`catch` handles failures from **upstream** only:
+
+```kotlin
+repo.observeOrders()
+    .map { it.toUi() }
+    .catch { emit(emptyList()) }
+    .collect { render(it) } // an exception here is not caught above
+```
+
+After `catch` runs, the original flow is finished. If you need another attempt, put `retryWhen` before it:
+
+```kotlin
+.retryWhen { cause, attempt ->
+    if (cause is IOException && attempt < 3) {
+        delay(1_000L shl attempt.toInt())
+        true
+    } else {
+        false
+    }
+}
+```
+
+## Rule 5: CoroutineExceptionHandler is the last resort
+
+It runs only for uncaught exceptions in **root** coroutines started with `launch`. It cannot recover the coroutine. Use it for logging, not for showing messages.
+
+## A pattern that stays readable
+
+Turn exceptions into values at the edge of the data layer:
+
+```kotlin
+sealed interface LoadResult<out T> {
+    data class Success<T>(val data: T) : LoadResult<T>
+    data object Offline : LoadResult<Nothing>
+    data class ServerError(val code: Int) : LoadResult<Nothing>
+}
+
+suspend fun loadOrders(): LoadResult<List<Order>> = try {
+    LoadResult.Success(api.orders())
+} catch (e: IOException) {
+    LoadResult.Offline
+} catch (e: HttpException) {
+    LoadResult.ServerError(e.code())
+}
+```
+
+The ViewModel then uses an exhaustive `when`, and the compiler reminds you about each case. Unexpected bugs, such as a `NullPointerException`, still crash loudly in testing, which is where you want to find them.
+
+## Test the failures
+
+```kotlin
+@Test
+fun `shows offline message when the network fails`() = runTest {
+    val viewModel = OrdersViewModel(FakeRepo(result = LoadResult.Offline))
+    viewModel.load()
+    advanceUntilIdle()
+    assertTrue(viewModel.state.value.isOffline)
+}
+```
+
+Remember to replace the main dispatcher with `Dispatchers.setMain` in a test rule.
+
+The Kotlin docs on [coroutine exception handling](https://kotlinlang.org/docs/exception-handling.html) are worth an evening. For retries that must survive the app closing, use WorkManager, as in my [offline-first guide](/blog/offline-first-android-app-room-workmanager).

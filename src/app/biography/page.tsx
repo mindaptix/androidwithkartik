@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/Container";
@@ -7,11 +8,13 @@ import { TechLogo } from "@/components/TechLogo";
 import { profile } from "@/data/profile";
 import { siteConfig } from "@/lib/site";
 
-export const metadata = {
-  title: "Biography",
+export const metadata = pageMetadata({
+  path: "/biography",
+  title: "Kartik Setia: Senior Android Developer Biography",
   description:
-    "Biography of Kartik Setia — Senior Android Engineer at Vyntelligence, speaker, hackathon judge and creator of AndroidWithKartik. Kotlin, Jetpack Compose and 10+ years of Android.",
-};
+    "Kartik Setia is a Senior Android Developer in India with 10+ years in Kotlin, Java and Jetpack Compose. Engineer at Vyntelligence, conference speaker and hackathon judge.",
+  keywords: ["Kartik Setia", "Senior Android Developer India", "Android developer biography"],
+});
 
 const chips = [
   "💻 Senior Android Engineer",
@@ -107,6 +110,9 @@ export default function BiographyPage() {
 
           <h1 className="mt-5 font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl">
             {profile.name}
+            <span className="mt-3 block text-2xl font-semibold tracking-normal text-white/80 sm:text-3xl">
+              Senior Android Developer
+            </span>
           </h1>
           <p className="mt-3 font-serif text-2xl italic text-[#7ee8b0] sm:text-3xl">Android, with heart.</p>
 

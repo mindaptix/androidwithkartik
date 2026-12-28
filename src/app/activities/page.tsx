@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { Container } from "@/components/Container";
 import { StoryShell } from "@/components/journey/StoryShell";
@@ -5,11 +6,13 @@ import { Kicker, StoryCard, WordStrip } from "@/components/journey/StoryUI";
 import { LanyardWall } from "@/components/LanyardWall";
 import { activities, activityTypes } from "@/data/activities";
 
-export const metadata = {
-  title: "Activities",
+export const metadata = pageMetadata({
+  path: "/activities",
+  title: "Android Speaker: Talks, Droidcon & Hackathon Juries",
   description:
-    "Talks, hackathon juries, Droidcons and community work by Kartik Setia — on the Droidcon organising team since 2019, speaker at GenAI Conclave (LPU), judge at InnoSprint 2.0 (Chandigarh University), PromptWars Top 10, Droidcons in London, Berlin and India, Google Developer Days and more.",
-};
+    "Talks, hackathon juries and Android community work by Kartik Setia: Droidcon organising team since 2019, GenAI Conclave, InnoSprint 2.0, DevFest Chandigarh and more.",
+  keywords: ["Android speaker", "Droidcon speaker", "hackathon judge India"],
+});
 
 export default function ActivitiesPage() {
   const count = (t: keyof typeof activityTypes) => activities.filter((a) => a.type === t).length;

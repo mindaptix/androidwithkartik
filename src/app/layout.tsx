@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { TopStrip } from "@/components/TopStrip";
 import { TravelFlags } from "@/components/TravelFlags";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { PERSON_ID } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 import { profile } from "@/data/profile";
 
@@ -50,6 +51,11 @@ export const metadata: Metadata = {
     "Android Developer in UK",
     "Android Developer in USA",
     "Remote Android Developer",
+    "Android Developer in India",
+    "Mobile App Developer",
+    "Mobile App Development Services",
+    "Android App Development Services",
+    "Hire Android Developer",
   ],
   openGraph: {
     type: "website",
@@ -69,6 +75,9 @@ function jsonLd() {
   const person = {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": PERSON_ID,
+    url: siteConfig.url,
+    image: `${siteConfig.url}/kartik-setia.png`,
     name: profile.name,
     jobTitle: profile.headlineRole,
     email: profile.email,
@@ -81,23 +90,16 @@ function jsonLd() {
     ),
   };
 
-  const service = {
+  const website = {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: `${profile.name} — Android Developer`,
+    "@type": "WebSite",
+    name: siteConfig.name,
+    alternateName: "Android With Kartik",
     url: siteConfig.url,
-    areaServed: ["London", "United Kingdom", "USA"],
-    provider: { "@type": "Person", name: profile.name },
-    serviceType: [
-      "Android app development",
-      "Kotlin development",
-      "Jetpack Compose development",
-      "Android performance optimization",
-      "Android architecture / code review",
-    ],
+    publisher: { "@id": PERSON_ID },
   };
 
-  return [person, service];
+  return [person, website];
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

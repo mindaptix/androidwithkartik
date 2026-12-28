@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { Container } from "@/components/Container";
 import { StoryShell } from "@/components/journey/StoryShell";
@@ -10,11 +11,13 @@ import {
 } from "@/data/skills";
 import { cn } from "@/lib/utils";
 
-export const metadata = {
-  title: "Skills",
+export const metadata = pageMetadata({
+  path: "/skills",
+  title: "Android Developer Skills: Kotlin, Compose, KMP & iOS",
   description:
-    "Skills of Kartik Setia — Java, Kotlin Multiplatform, Jetpack Compose, Android, Swift/iOS, Next.js, React, Python, SQLite, Room, Git, GitLab, public speaking, mentoring and product leadership.",
-};
+    "The mobile app development skills of Kartik Setia: Kotlin, Java, Jetpack Compose, Kotlin Multiplatform, CameraX, Room, Swift/iOS, React and Next.js.",
+  keywords: ["Android developer skills", "Kotlin developer", "Jetpack Compose developer", "Kotlin Multiplatform developer"],
+});
 
 // Google-ish accents per group so the cards match the home page palette.
 const GROUP_COLOR: Record<string, string> = {

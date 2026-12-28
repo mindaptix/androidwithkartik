@@ -502,6 +502,8 @@ export function JourneyStory({
 }: {
   hero: {
     eyebrow: string;
+  /** Plain-words job title, part of the H1. */
+  role: string;
     lines: { lead: string; accent: string }[];
     body: string;
     guide: string;
@@ -642,6 +644,9 @@ export function JourneyStory({
           </div>
 
           <h1 className="mt-8 font-display text-6xl font-bold leading-[0.95] tracking-tight text-white sm:text-8xl">
+            <span className="mb-5 block font-sans text-xl font-semibold tracking-normal text-[#7ee8b0] sm:text-2xl">
+              {hero.role}
+            </span>
             {hero.lines.map((l, i) => (
               <span key={i} className="block">
                 {l.lead}{" "}
@@ -669,6 +674,12 @@ export function JourneyStory({
               className="inline-flex h-12 items-center rounded-full border border-white/30 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
               Let’s talk →
+            </Link>
+            <Link
+              href="/services"
+              className="inline-flex h-12 items-center rounded-full border border-white/30 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              App development services →
             </Link>
           </div>
         </div>

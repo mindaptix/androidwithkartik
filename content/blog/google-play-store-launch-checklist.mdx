@@ -1,0 +1,76 @@
+---
+title: "Google Play Store Launch Checklist for a New Android App"
+description: "A practical Google Play launch checklist: developer account, closed testing rules, signing, data safety, store listing, staged rollout and the first week after."
+date: "2027-01-07T09:00:00+05:30"
+tags: ["android", "google-play", "app-launch", "app-development"]
+published: true
+---
+
+The code is finished, so you are nearly done, right? Publishing has its own list of jobs, and a few take days or weeks. Start them while the app is still being built.
+
+## Several weeks before
+
+**Create the developer account.** There is a one-time registration fee and identity verification, which can take time. Choose an **organisation** account if the app belongs to a business. Whoever pays for the app should own the account.
+
+**Check the testing rule.** Personal accounts created after 13 November 2023 must run a closed test with at least **12 testers opted in for 14 days in a row** before applying for production access. Read the current details in [Play Console Help](https://support.google.com/googleplay/android-developer/answer/14151465). This surprises many first-time publishers, so plan your date around it.
+
+**Reserve the application ID.** Something like `com.yourcompany.app` is permanent once published.
+
+## Prepare the build
+
+- Build an **Android App Bundle** (`.aab`), not an APK
+- Enrol in **Play App Signing**, and back up your upload key somewhere safe
+- Turn on R8 and test the *release* build, not debug
+- Raise `versionCode` for every upload
+- Meet the current [target API level](/blog/google-play-target-api-level-requirements)
+- Remove test servers, debug logs and unused permissions
+- Add crash reporting, and confirm a test crash arrives
+
+## Complete the policy forms
+
+- **Privacy policy** on a public web page
+- **Data safety form**, including what your **SDKs** collect. Analytics and ads libraries count.
+- **Content rating** questionnaire
+- **Target audience**, with extra rules if children may use the app
+- **Account deletion.** If users can create an account, they must be able to request deletion inside the app and on the web
+- **App access.** If there is a login, give reviewers a working test account. Forgetting this is a very avoidable rejection.
+
+## Write a store listing people understand
+
+- **Title** (30 characters): name plus what it does
+- **Short description** (80 characters): the main benefit in one sentence
+- **Full description:** lead with the problem you solve and use natural words. Repeating keywords breaks policy and reads badly.
+- **Screenshots:** show the real app, with the best screen first
+- **Feature graphic:** 1024 x 500, readable at a small size
+
+If you have users in several countries, translate the listing. It's a small job with a real benefit.
+
+## Test like a stranger
+
+Install from the internal testing track on a phone that has never had the app. Then:
+
+1. Sign up with a new account
+2. Deny every permission
+3. Turn off the network halfway through
+4. Pay, cancel a payment, and pay again
+5. Update from an older version
+6. Use large text and TalkBack
+
+## Launch slowly
+
+Turn on **managed publishing** so an approved release goes live when you choose. New apps can wait longer for review, so submit well ahead of any event.
+
+A percentage rollout applies to *updates*, not to the very first production release. For the first launch, you can begin with a few countries instead. From the second release onwards, start small and increase as the numbers stay healthy.
+
+## The first week
+
+- Check **Android vitals** every day. Google's bad behaviour thresholds are 1.09% for user-perceived crashes and 0.47% for user-perceived ANRs, and crossing them can reduce your visibility.
+- Reply to reviews, especially the unhappy ones
+- Fix the top crash first, and leave new features for later
+- Watch where people leave the sign-up flow
+
+## After that
+
+Put a yearly target API update in the calendar, and keep dependencies fresh. An app is a product you look after, not a file you upload once.
+
+If you want someone to handle this with you, release support is part of my [Android app development services](/services/android-app-development).

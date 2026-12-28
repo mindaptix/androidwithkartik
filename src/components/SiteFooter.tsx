@@ -4,6 +4,7 @@ import { siteConfig } from "@/lib/site";
 import { BrandLogo } from "@/components/BrandLogo";
 
 const nav = [
+  { href: "/services", label: "App development services" },
   { href: "/biography", label: "Biography" },
   { href: "/skills", label: "Skills" },
   { href: "/activities", label: "Activities" },

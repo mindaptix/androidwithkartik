@@ -3,6 +3,7 @@ import { Container } from "@/components/Container";
 import { BrandLogo } from "@/components/BrandLogo";
 
 const nav = [
+  { href: "/services", label: "Services" },
   { href: "/biography", label: "Biography" },
   { href: "/skills", label: "Skills" },
   { href: "/activities", label: "Activities" },

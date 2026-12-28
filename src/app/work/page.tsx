@@ -1,18 +1,21 @@
+import { pageMetadata } from "@/lib/seo";
 import { Container } from "@/components/Container";
 import { StoryShell } from "@/components/journey/StoryShell";
 import { Kicker, StoryCard, WordStrip } from "@/components/journey/StoryUI";
 import { WorkTabs } from "@/components/WorkTabs";
 import { workApps } from "@/data/work";
-import { getAllPosts } from "@/lib/blog";
+import { getLivePosts } from "@/lib/blog";
 
-export const metadata = {
-  title: "My Work",
+export const metadata = pageMetadata({
+  path: "/work",
+  title: "Android App Portfolio: Mobile Apps I’ve Built",
   description:
-    "Apps, open source and articles by Kartik Setia — Vyn SmartVideoNotes, Kryvo, Winsight, Quotum, StalkBuyLove and the AndroidWithKartik series.",
-};
+    "Mobile app portfolio of Kartik Setia: Vyn SmartVideoNotes, Winsight, Kryvo, Quotum and StalkBuyLove. Video, offline-first, travel and e-commerce apps.",
+  keywords: ["Android app portfolio", "mobile app portfolio", "Android app developer"],
+});
 
-export default function WorkPage() {
-  const posts = getAllPosts().map((p) => ({
+export default async function WorkPage() {
+  const posts = (await getLivePosts()).map((p) => ({
     slug: p.slug,
     title: p.title,
     description: p.description,
@@ -28,7 +31,7 @@ export default function WorkPage() {
             <div className="space-y-4">
               <Kicker n={1} label="My work" note="Apps · Open source · Articles" color="#34A853" />
               <h1 className="font-display text-5xl font-bold leading-[0.98] tracking-tight sm:text-6xl">
-                Things I’ve <span className="font-serif text-[1.1em] font-normal italic text-[#34A853]">shipped</span>.
+                Android apps I’ve <span className="font-serif text-[1.1em] font-normal italic text-[#34A853]">shipped</span>.
               </h1>
               <p className="max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
                 From a fashion store in 2015 to video-first field apps today — plus the side projects, answers and

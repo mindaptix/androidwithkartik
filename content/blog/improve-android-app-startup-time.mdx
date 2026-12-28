@@ -1,0 +1,98 @@
+---
+title: "How to Improve Android App Startup Time, Step by Step"
+description: "Improve Android app startup time: measure cold starts with Macrobenchmark, trim Application.onCreate, load SDKs lazily, and add a Baseline Profile that helps."
+date: "2027-01-05T09:00:00+05:30"
+tags: ["android", "performance", "startup", "baseline-profiles"]
+published: true
+---
+
+Startup is the first impression your app makes, every single day. It's also one of the easier things to improve, because the causes are usually the same few. At Vyntelligence I worked on cutting our app's load times in half, and the lesson that stuck was: measure first.
+
+## Know which start you are measuring
+
+- **Cold start:** the process doesn't exist. The slowest, and the one to focus on.
+- **Warm start:** the process is alive but the activity is recreated.
+- **Hot start:** the activity is only brought to the front.
+
+[Android vitals](https://developer.android.com/topic/performance/vitals/launch-time) treats a cold start of **5 seconds or more** as excessive. Treat that as the danger line, not the goal.
+
+## Two metrics
+
+**Time to initial display** is when the first frame appears. **Time to full display** is when real content is ready. The second is what users feel. Tell the system when that happens:
+
+```kotlin
+@Composable
+fun HomeScreen(state: HomeUiState) {
+    ReportDrawnWhen { state.items.isNotEmpty() }
+    // ...
+}
+```
+
+## Measure with Macrobenchmark
+
+```kotlin
+@Test
+fun coldStartup() = benchmarkRule.measureRepeated(
+    packageName = "com.example.app",
+    metrics = listOf(StartupTimingMetric()),
+    iterations = 10,
+    startupMode = StartupMode.COLD,
+) {
+    pressHome()
+    startActivityAndWait()
+}
+```
+
+Run it on a real phone, ideally a mid-range one. Write the number down before changing anything.
+
+## Fix 1: Empty out Application.onCreate
+
+Analytics, crash reporting, remote config, image loading, chat: each SDK asks to be initialised "in your Application class". Together they can dominate the start. Sort them into three groups:
+
+- **Needed before the first frame:** crash reporting, and not much else
+- **Needed soon:** start it after the first frame
+- **Needed for one feature:** create it when that feature opens
+
+Look at the **merged manifest** too. Libraries often initialise themselves through a `ContentProvider`, so you may be paying for work that isn't in your code.
+
+## Fix 2: Don't block the main thread
+
+Search for `runBlocking`, `SharedPreferences` reads and database calls on the startup path. A single `runBlocking` to fetch a login token can hold the first frame. Show a splash state and load the token in a coroutine:
+
+```kotlin
+val splash = installSplashScreen()
+splash.setKeepOnScreenCondition { viewModel.isCheckingSession.value }
+```
+
+Keep that condition short. A splash screen that waits for the network is just a slow start with a logo on it.
+
+## Fix 3: Make the first screen lighter
+
+Draw a simple first frame and load the rest after. Avoid huge images, deeply nested layouts and offscreen tabs that load early.
+
+## Fix 4: Add a Baseline Profile
+
+After an install or update, much of your code hasn't been compiled yet. A [Baseline Profile](https://developer.android.com/topic/performance/baselineprofiles/overview) lists the important code paths so Android can compile them ahead of time. Google says this can improve code execution speed by about **30% from the first launch**.
+
+```kotlin
+@Test
+fun generate() = baselineProfileRule.collect(
+    packageName = "com.example.app",
+    includeInStartupProfile = true,
+) {
+    pressHome()
+    startActivityAndWait()
+}
+```
+
+Regenerate it as the app changes, and benchmark with and without it to see your own gain.
+
+## Fix 5: Turn on R8
+
+Less code means less to load. If shrinking is off in your release build, that's a quick win worth testing carefully.
+
+## Keep it fast
+
+Startup gets slower one harmless SDK at a time. Run the benchmark before each release, and ask of every new library: does this need to run at launch?
+
+For the wider picture, see my [Android performance checklist](/blog/android-performance-checklist), or ask me about [app performance work](/services/android-app-performance-optimization).

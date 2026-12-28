@@ -4,13 +4,14 @@ import Link from "next/link";
 import { Container } from "@/components/Container";
 import { StoryShell } from "@/components/journey/StoryShell";
 import { Kicker, StoryCard } from "@/components/journey/StoryUI";
-import { getAllPosts, getRawPostBySlug } from "@/lib/blog";
+import { formatPostDate, getLivePost, getLivePosts } from "@/lib/blog";
+import { breadcrumbLd, JsonLd, pageMetadata, PERSON_ID } from "@/lib/seo";
 import { siteConfig } from "@/lib/site";
 
 export const instant = false;
 
 export async function generateStaticParams() {
-  return getAllPosts().map((p) => ({ slug: p.slug }));
+  return (await getLivePosts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -19,24 +20,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  try {
-    const { frontmatter } = getRawPostBySlug(slug);
-    return {
-      title: frontmatter.title,
-      description: frontmatter.description,
-      alternates: {
-        canonical: `/blog/${slug}`,
-      },
-      openGraph: {
-        type: "article",
-        url: `${siteConfig.url}/blog/${slug}`,
-        title: frontmatter.title,
-        description: frontmatter.description,
-      },
-    };
-  } catch {
-    return {};
-  }
+  const post = await getLivePost(slug);
+  if (!post) return {};
+  const { title, description, tags, date } = post.frontmatter;
+  return pageMetadata({ path: `/blog/${slug}`, title, absoluteTitle: true, description, keywords: tags, publishedTime: date });
 }
 
 export default async function BlogPostPage({
@@ -46,12 +33,16 @@ export default async function BlogPostPage({
 }) {
   const { slug } = await params;
 
-  let post: ReturnType<typeof getRawPostBySlug>;
-  try {
-    post = getRawPostBySlug(slug);
-  } catch {
-    notFound();
-  }
+  const post = await getLivePost(slug);
+  if (!post) notFound();
+
+  const url = `${siteConfig.url}/blog/${slug}`;
+  const tags = post.frontmatter.tags ?? [];
+  const shared = (p: { tags?: string[] }) => (p.tags ?? []).filter((t) => t !== "android" && tags.includes(t)).length;
+  const related = (await getLivePosts())
+    .filter((p) => p.slug !== slug)
+    .sort((a, b) => shared(b) - shared(a))
+    .slice(0, 3);
 
   const { content } = await compileMDX({
     source: post.body,
@@ -62,6 +53,25 @@ export default async function BlogPostPage({
 
   return (
     <StoryShell from={0.6} to={0.95} skyline="london" guide="Happy reading! 📖">
+      <JsonLd
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: post.frontmatter.title,
+            description: post.frontmatter.description,
+            datePublished: post.frontmatter.date,
+            image: `${siteConfig.url}/opengraph-image`,
+            keywords: tags.join(", "),
+            mainEntityOfPage: url,
+            author: { "@type": "Person", "@id": PERSON_ID, name: "Kartik Setia", url: `${siteConfig.url}/biography` },
+          },
+          breadcrumbLd([
+            { name: "Blog", path: "/blog" },
+            { name: post.frontmatter.title, path: `/blog/${slug}` },
+          ]),
+        ]}
+      />
       <Container className="max-w-3xl pb-8 pt-10 sm:pt-14">
         <StoryCard>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -77,11 +87,11 @@ export default async function BlogPostPage({
             {post.frontmatter.title}
           </h1>
           <p className="mt-2 font-mono text-xs font-semibold text-slate-500">
-            {new Date(post.frontmatter.date).toLocaleDateString("en-GB", {
-              year: "numeric",
-              month: "long",
-              day: "2-digit",
-            })}
+            By{" "}
+            <Link href="/biography" className="underline underline-offset-2">
+              Kartik Setia
+            </Link>{" "}
+            · <time dateTime={post.frontmatter.date}>{formatPostDate(post.frontmatter.date, "long")}</time>
           </p>
           {post.frontmatter.medium ? (
             <a
@@ -94,7 +104,7 @@ export default async function BlogPostPage({
               Originally published on Medium ↗
             </a>
           ) : null}
-          <div className="prose prose-slate mt-8 max-w-none prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-a:font-semibold prose-a:text-[#188038] prose-code:text-[#188038] prose-pre:rounded-2xl prose-pre:bg-slate-900">
+          <div className="prose prose-slate mt-8 max-w-none prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-a:font-semibold prose-a:text-[#188038] prose-code:text-[#188038] prose-pre:rounded-2xl prose-pre:bg-slate-900 [&_pre_code]:text-slate-100">
             {content}
           </div>
           {post.frontmatter.medium ? (
@@ -104,6 +114,30 @@ export default async function BlogPostPage({
                 Read it there and leave a clap ↗
               </a>
             </p>
+          ) : null}
+          <div className="mt-10 rounded-3xl border-2 border-slate-900 bg-[#e6f4ea] p-6 shadow-[5px_5px_0_#0f172a]">
+            <p className="font-display text-xl font-bold">Need help with an Android app?</p>
+            <p className="mt-1 text-sm text-slate-600">
+              I build, modernise and speed up Android apps in Kotlin and Jetpack Compose.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-4 text-sm font-bold text-[#188038]">
+              <Link href="/services" className="hover:underline">Mobile app development services →</Link>
+              <Link href="/contact" className="hover:underline">Tell me about your project →</Link>
+            </div>
+          </div>
+          {related.length ? (
+            <nav aria-label="Related articles" className="mt-10">
+              <h2 className="font-display text-xl font-bold">Keep reading</h2>
+              <ul className="mt-3 space-y-2">
+                {related.map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/blog/${p.slug}`} className="font-semibold text-[#188038] hover:underline">
+                      {p.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           ) : null}
         </StoryCard>
       </Container>

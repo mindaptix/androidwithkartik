@@ -1,4 +1,4 @@
-import { getAllPosts } from "@/lib/blog";
+import { getLivePosts } from "@/lib/blog";
 import { siteConfig } from "@/lib/site";
 
 function escapeXml(s: string) {
@@ -11,7 +11,7 @@ function escapeXml(s: string) {
 }
 
 export async function GET() {
-  const posts = getAllPosts();
+  const posts = await getLivePosts();
   const items = posts
     .map((p) => {
       const url = `${siteConfig.url}/blog/${p.slug}`;

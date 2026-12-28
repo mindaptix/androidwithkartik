@@ -3,7 +3,7 @@
 Personal site of **Kartik Setia**, Senior Android Engineer — an animated "scroll story" built with
 **Next.js 16 (App Router)**, **React 19** and **Tailwind CSS v4**.
 
-Pages: Home (journey), Biography, Skills, Activities, Organization, Education, My Work, Travels, Blog.
+Pages: Home (journey), Services, Biography, Skills, Activities, Organization, Education, My Work, Travels, Blog.
 Also: RSS (`/rss.xml`), sitemap (`/sitemap.xml`), robots (`/robots.txt`), OpenGraph/Twitter images.
 Canonical URL: `https://androidwithkartik.com` (set in `src/lib/site.ts`).
 
@@ -28,6 +28,8 @@ Open `http://localhost:3000`.
 | Skills | `src/data/skills.ts` |
 | Travel stories and quiz | `src/data/travelStories.ts` |
 | Badge wall | `src/components/LanyardWall.tsx` |
+| Services pages and FAQs | `src/data/services.ts` |
+| Page titles, canonical and share tags | `src/lib/seo.tsx` |
 | Blog posts | `content/blog/*.mdx` |
 
 Images: `public/journey` (graded photos), `public/apps` (app icons and screenshots),
@@ -46,6 +48,10 @@ date: "2026-11-25"
 tags: ["android"]
 published: true # optional, defaults to true
 ```
+
+**Scheduling:** give the post a future date with a time, such as `date: "2027-01-05T09:00:00+05:30"`, and deploy once.
+Until then it is hidden from the blog, sitemap and RSS and its URL is not found. It then appears by itself, usually
+within about 30 minutes, with no further deploy. Link only to posts with an earlier date.
 
 ### Scripts
 

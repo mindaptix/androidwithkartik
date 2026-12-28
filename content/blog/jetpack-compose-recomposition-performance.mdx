@@ -1,0 +1,98 @@
+---
+title: "Jetpack Compose Recomposition: How to Find and Fix Slow Screens"
+description: "Fix slow Jetpack Compose screens: understand recomposition and stability, defer state reads, use lazy list keys, and measure on a release build before you optimise."
+date: "2026-12-31T09:00:00+05:30"
+tags: ["android", "jetpack-compose", "performance", "kotlin"]
+published: true
+---
+
+Recomposition is not a bug. It is how Compose updates the screen. The problem is recomposition that happens **too often**, covers **too much**, or does **heavy work** each time. Here is the order I would investigate in.
+
+## Step 1: Measure a release build
+
+Debug builds of Compose are much slower than release builds. Before changing any code, test a release variant with R8 enabled on a real mid-range phone. Some "Compose is slow" reports end right there.
+
+If it is still slow, open **Layout Inspector** and turn on recomposition counts. Scroll, type, and look for composables whose numbers climb when nothing on them changes.
+
+## Step 2: Move heavy work out of composition
+
+A composable can run many times a second, so this is expensive:
+
+```kotlin
+@Composable
+fun Contacts(contacts: List<Contact>) {
+    val sorted = contacts.sortedBy { it.name } // runs on every recomposition
+    // ...
+}
+```
+
+Sort in the ViewModel. If it really belongs in the UI, remember it:
+
+```kotlin
+val sorted = remember(contacts) { contacts.sortedBy { it.name } }
+```
+
+## Step 3: Read state as late as possible
+
+Compose restarts the scope where state is **read**. Reading a scroll offset at the top of a screen recomposes the screen for every pixel. Use the lambda version of a modifier so the read moves to the layout phase:
+
+```kotlin
+// Recomposes on every scroll change
+Modifier.offset(y = with(density) { scroll.value.toDp() })
+
+// Only runs layout again
+Modifier.offset { IntOffset(x = 0, y = scroll.value) }
+```
+
+`graphicsLayer { }` and `drawBehind { }` offer the same benefit for alpha, rotation and colour.
+
+## Step 4: Use derivedStateOf when many changes give one answer
+
+```kotlin
+val showScrollToTop by remember {
+    derivedStateOf { listState.firstVisibleItemIndex > 0 }
+}
+```
+
+The index changes constantly, but the button only recomposes when the answer flips. Don't use it to join two strings: if the output changes as often as the input, it only adds overhead.
+
+## Step 5: Give lazy lists keys and content types
+
+```kotlin
+LazyColumn {
+    items(
+        items = messages,
+        key = { it.id },
+        contentType = { it.type },
+    ) { message ->
+        MessageRow(message)
+    }
+}
+```
+
+Without keys, inserting an item at the top makes every position look different. With keys, Compose knows which rows only moved, and `remember` state follows the right item.
+
+## Step 6: Understand stability
+
+Compose can skip a composable when its inputs haven't changed. With **strong skipping**, on by default since Kotlin 2.0.20, even composables with unstable parameters can be skipped, but unstable parameters are compared by **instance** (`===`), while stable ones use `equals`.
+
+So a `List` rebuilt on every emission still causes work even when its content is the same. Practical fixes:
+
+- Use immutable `data class` models with `val` properties
+- Avoid recreating lists when nothing changed
+- Consider `ImmutableList` from kotlinx.collections.immutable for hot paths
+- Generate Compose compiler reports when you need proof
+
+## Step 7: Lock in the gain
+
+Add a Macrobenchmark that scrolls the screen and records frame timing, so the next change can't quietly undo your work. A Baseline Profile also helps the first scroll, when code would otherwise still be interpreted or compiled.
+
+## A short checklist
+
+1. Tested on a release build?
+2. Any sorting, formatting or parsing inside a composable?
+3. Any fast-changing state read near the top?
+4. Do lazy items have stable keys?
+5. Are the models immutable?
+
+The official [Compose performance guide](https://developer.android.com/develop/ui/compose/performance) goes deeper on each point. For problems outside Compose, begin with my [Android performance checklist](/blog/android-performance-checklist).

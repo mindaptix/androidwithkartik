@@ -1,0 +1,115 @@
+---
+title: "StateFlow vs SharedFlow in Android: Which One Should You Use?"
+description: "StateFlow vs SharedFlow explained with Kotlin examples: UI state, one-off events, replay, lifecycle-aware collection in Compose, and the mistakes to avoid."
+date: "2026-12-29T09:00:00+05:30"
+tags: ["android", "kotlin", "coroutines", "stateflow", "architecture"]
+published: true
+---
+
+Short answer: use **StateFlow** for anything the screen *is*, and **SharedFlow** for things that *happen* and may have several listeners. The details matter, because choosing wrongly gives you snackbars that reappear after rotation or updates that vanish.
+
+## StateFlow holds a value
+
+A `StateFlow` always has a current value. New collectors receive it immediately, which is exactly what a screen needs after rotation.
+
+```kotlin
+data class ProfileUiState(
+    val isLoading: Boolean = true,
+    val name: String = "",
+    val error: String? = null,
+)
+
+class ProfileViewModel(private val repo: ProfileRepository) : ViewModel() {
+    private val _uiState = MutableStateFlow(ProfileUiState())
+    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+
+    fun rename(name: String) {
+        _uiState.update { it.copy(name = name) }
+    }
+}
+```
+
+Two behaviours to remember:
+
+- **It is conflated.** If you set A, B and C quickly, a slow collector may only see C.
+- **It skips equal values.** Setting a value equal to the current one emits nothing.
+
+Both are good for UI state and bad for events. Always use `update { }` rather than `value = value.copy(...)`, because `update` is safe when two coroutines change the state together.
+
+## SharedFlow broadcasts
+
+A `SharedFlow` has no required value. You decide how much it replays and buffers.
+
+```kotlin
+private val _refresh = MutableSharedFlow<Unit>(
+    extraBufferCapacity = 1,
+    onBufferOverflow = BufferOverflow.DROP_OLDEST,
+)
+val refresh: SharedFlow<Unit> = _refresh.asSharedFlow()
+
+fun onPullToRefresh() {
+    _refresh.tryEmit(Unit)
+}
+```
+
+With the default `replay = 0`, an event emitted while **nobody is collecting is lost**. During rotation there is a short moment when your screen isn't collecting. That is the trap.
+
+## What about one-off events?
+
+Navigation and snackbars are where teams argue. The most predictable option is to make the event part of the state and clear it when the UI has handled it:
+
+```kotlin
+data class CheckoutUiState(
+    val isPaying: Boolean = false,
+    val userMessage: String? = null,
+)
+
+fun onMessageShown() {
+    _uiState.update { it.copy(userMessage = null) }
+}
+```
+
+```kotlin
+state.userMessage?.let { message ->
+    LaunchedEffect(message) {
+        snackbarHostState.showSnackbar(message)
+        viewModel.onMessageShown()
+    }
+}
+```
+
+The message survives rotation, and it is shown until the UI says it is done. If losing the event would matter, such as a payment result, keep it in state.
+
+## Turning a cold Flow into state
+
+Room and DataStore return cold flows. Convert them with `stateIn`:
+
+```kotlin
+val orders: StateFlow<List<Order>> = repo.observeOrders()
+    .stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList(),
+    )
+```
+
+The five-second timeout keeps the upstream alive through a rotation but stops it when the user really leaves.
+
+## Collect with the lifecycle
+
+In Compose, use `collectAsStateWithLifecycle()` from `lifecycle-runtime-compose`, so collection stops in the background:
+
+```kotlin
+val state by viewModel.uiState.collectAsStateWithLifecycle()
+```
+
+In Views, wrap collection in `repeatOnLifecycle(Lifecycle.State.STARTED)`.
+
+## Quick decision guide
+
+- Screen content, form input, loading flags: **StateFlow**
+- A database stream shown on screen: **StateFlow** through `stateIn`
+- A message the user must see: **a field in your state**
+- A signal to many listeners where missing one is fine: **SharedFlow**
+
+If you're unsure, start with StateFlow. For how this fits the rest of a screen, see [MVVM architecture with Jetpack Compose](/blog/mvvm-architecture-with-jetpack-compose), and the official [StateFlow and SharedFlow guide](https://developer.android.com/kotlin/flow/stateflow-and-sharedflow).

@@ -1,0 +1,114 @@
+---
+title: "R8 and ProGuard Rules in Android: Shrink Your App Safely"
+description: "Use R8 to make your Android app smaller and faster: enable shrinking, write narrow keep rules, fix release-only crashes, and read obfuscated stack traces."
+date: "2027-01-08T09:00:00+05:30"
+tags: ["android", "r8", "proguard", "performance", "gradle"]
+published: true
+---
+
+"It works in debug but crashes in release." If you have ever said that, you have probably met R8. It removes unused code, shortens names and optimises what is left. It's one of the cheapest improvements available, once you understand the one thing it can't see.
+
+## Turn it on
+
+```kotlin
+android {
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
+}
+```
+
+Use the `-optimize` file. The older `proguard-android.txt` contains `-dontoptimize`, which switches off a large part of the benefit.
+
+## What R8 can't see
+
+R8 follows references from your entry points. Code reached by **reflection** has no visible reference, so R8 may remove or rename it. The usual suspects:
+
+- JSON libraries that match field names by reflection, such as Gson
+- `Class.forName("...")`
+- Methods called from native code through JNI
+- Methods called from JavaScript in a WebView
+- Enum constants looked up by name
+
+Libraries that generate code, such as Moshi with codegen, kotlinx.serialization and Room, normally ship the rules they need.
+
+## Write narrow rules
+
+You will find this advice online:
+
+```text
+-keep class com.example.** { *; }
+```
+
+It "fixes" the crash by turning R8 off for your entire app. Keep only what reflection needs:
+
+```text
+# Gson reads these field names at runtime
+-keepclassmembers class com.example.api.dto.** {
+    <init>();
+    <fields>;
+}
+```
+
+Better still, put the rule next to the code with an annotation:
+
+```kotlin
+@Keep
+class PaymentBridge {
+    @JavascriptInterface
+    fun onPaid(orderId: String) { /* ... */ }
+}
+```
+
+And for Gson models, use `@SerializedName` on every field so the JSON name no longer depends on the Kotlin name. The best rule is the one you don't need: moving to kotlinx.serialization removes the whole category.
+
+## Full mode
+
+R8 has run in **full mode** by default since Android Gradle Plugin 8.0. It's stricter than old ProGuard. For example, keeping a class no longer automatically keeps its default constructor. If a library worked before an AGP upgrade and fails after, check there first, and update the library before writing rules for it.
+
+## Debug a release-only crash
+
+1. **Read the exception.** `ClassNotFoundException`, `NoSuchMethodException`, or JSON fields that are all null point to R8.
+2. **Restore the names.** Obfuscated traces need the `mapping.txt` of that exact build:
+
+```bash
+retrace app/build/outputs/mapping/release/mapping.txt stacktrace.txt
+```
+
+3. **Ask why something was kept or removed:**
+
+```text
+-whyareyoukeeping class com.example.api.dto.OrderDto
+-printusage build/r8-removed.txt
+```
+
+4. **Add the narrowest rule** that fixes it, with a comment saying why.
+
+When you upload an app bundle, the mapping file goes to Play Console with it. If you use another crash service, make sure it receives the mapping file too.
+
+## Test the release build all the time
+
+Most R8 trouble comes from finding it late. Create a build type that behaves like release but installs easily:
+
+```kotlin
+create("staging") {
+    initWith(getByName("release"))
+    signingConfig = signingConfigs.getByName("debug")
+    matchingFallbacks += "release"
+}
+```
+
+Give that to your testers. If R8 breaks something, you'll know the same day.
+
+## Measure the result
+
+Use **Analyze APK** in Android Studio to compare sizes before and after. Then review old keep rules: many were copied years ago for libraries that have since been removed.
+
+A smaller app also starts faster, as covered in [improving Android startup time](/blog/improve-android-app-startup-time). The official [app optimisation guide](https://developer.android.com/topic/performance/app-optimization/enable-app-optimization) is a good reference.

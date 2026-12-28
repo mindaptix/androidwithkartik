@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { sendContact, type ContactState } from "@/app/contact/actions";
 
-const TOPICS = ["Job / role", "Speaking", "Mentoring", "Collaboration", "Just saying hi"];
+const TOPICS = ["App project", "Job / role", "Speaking", "Mentoring", "Collaboration", "Just saying hi"];
 
 export function ContactForm({ email }: { email: string }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContact, { status: "idle" });

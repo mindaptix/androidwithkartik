@@ -1,0 +1,73 @@
+---
+title: "Google Play Target API Level Requirements: A 2027 Upgrade Guide"
+description: "What Google Play target API level rules mean for your Android app in 2027, who is affected, and a safe step-by-step way to raise targetSdk without breaking users."
+date: "2027-01-01T09:00:00+05:30"
+tags: ["android", "google-play", "target-sdk", "app-maintenance"]
+published: true
+---
+
+A new year is a good time to check one number in your build file: `targetSdk`. If it is too low, Google Play won't accept your next update, and new users on newer phones may not find your app at all.
+
+## The rule today
+
+According to [Google's Play Console Help](https://support.google.com/googleplay/android-developer/answer/11926878), since **31 August 2026**:
+
+- **New apps and updates** for phones and tablets must target **Android 16 (API 36)** or higher.
+- **Existing apps** must target at least **Android 15 (API 35)** to stay available to new users on newer Android versions.
+
+Wear OS, Android TV, Automotive and XR have their own, lower levels. Permanently private apps limited to one organisation are exempt. Google has raised the level every year, so expect another step in 2027 and check that page for the date.
+
+## Three numbers people mix up
+
+- `minSdk`: the oldest Android version that can install the app
+- `compileSdk`: the APIs your code can see while building
+- `targetSdk`: the version whose **behaviour changes** you say you have tested
+
+Raising `compileSdk` rarely changes how the app behaves. Raising `targetSdk` does, which is why it needs testing.
+
+```kotlin
+android {
+    compileSdk = 36
+
+    defaultConfig {
+        minSdk = 26
+        targetSdk = 36
+    }
+}
+```
+
+## A safe upgrade path
+
+### 1. Go one version at a time
+
+If you are on 34, move to 35, test, then 36. Each version has its own behaviour changes page, and smaller steps make it obvious what broke.
+
+### 2. Update the tools and libraries first
+
+Bring the Android Gradle Plugin, Kotlin and AndroidX up to date in a separate change. Many warnings vanish before you touch the target.
+
+### 3. Test what usually breaks
+
+- **Edge-to-edge.** From API 35, apps draw behind the system bars. Look for buttons under the navigation bar and text under the status bar. In Compose, `Scaffold` padding and `WindowInsets` solve most of it.
+- **Large screens.** Targeting API 36 means orientation and resizing limits are ignored on large displays, with a temporary opt-out. That opt-out ends at API 37.
+- **Predictive back.** Replace `onBackPressed()` with `OnBackPressedDispatcher` or Compose's `BackHandler`.
+- **Foreground services.** Every service needs a declared type and the matching permission.
+- **Native code.** Check that `.so` files, including those in SDKs, support 16 KB memory pages.
+
+### 4. Try changes before you commit
+
+Android's compatibility framework can switch individual changes on and off for a debuggable app, from Developer options or `adb shell am compat`. It is a handy way to find the change behind a bug.
+
+### 5. Roll out slowly
+
+Release to an internal track, then a small percentage in production. Watch crashes and ANRs in Android vitals before you go further.
+
+## If you don't have the source code
+
+This happens more than you'd expect. Without the source and the upload key you cannot simply raise the number. Contact the original developer now rather than the week before a deadline. If the upload key is lost but the app uses Play App Signing, the account owner can request a key reset.
+
+## Planning ahead
+
+Android 17 is API 37, and its behaviour changes are covered in [my Android 17 guide](/blog/android-17-developer-updates). If you're already on 36, testing against 37 now makes the next deadline dull, which is what you want from a deadline.
+
+Need a hand with an older app? See my [Android development services](/services/android-app-development).

@@ -101,12 +101,13 @@ export type JourneyChapter = {
 };
 
 export const journeyHero = {
+  role: "Android & mobile app developer",
   eyebrow: "Since 2015 · Gurgaon → London → Berlin → Bengaluru",
   lines: [
     { lead: "From one", accent: "APK." },
     { lead: "To the world’s", accent: "stages." },
   ],
-  body: "I’m Kartik — a Senior Android Engineer who started with a shopping app in 2015 and today speaks, judges and learns at Android and AI events across Europe and India. Scroll, and walk through the day with me.",
+  body: "I’m Kartik — a Senior Android Engineer and mobile app developer who started with a shopping app in 2015 and today speaks, judges and learns at Android and AI events across Europe and India. Scroll, and walk through the day with me.",
   guide: "Hi! I’m Droidy. I’ll walk you through Kartik’s journey. Keep scrolling ↓",
   cutout: {
     src: "/journey/kartik-cutout.png",

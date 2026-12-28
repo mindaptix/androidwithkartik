@@ -1,14 +1,17 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { Container } from "@/components/Container";
 import { StoryShell } from "@/components/journey/StoryShell";
 import { Kicker, StoryCard, WordStrip } from "@/components/journey/StoryUI";
 import { currentOrg, earlyDays, pastOrgs, sideProject, type Org } from "@/data/organizations";
 
-export const metadata = {
-  title: "Organization",
+export const metadata = pageMetadata({
+  path: "/organization",
+  title: "Android Development Experience at Vyntelligence & More",
   description:
-    "Kartik Setia’s current organization — Vyntelligence (Vyn SmartVideoNotes) — his promotion path there, and the road through humanLearning (London), AppWebStudios, StalkBuyLove, Cwide Softech and early internships.",
-};
+    "Where Kartik Setia has built Android apps: Vyntelligence (Vyn SmartVideoNotes), humanLearning in London, AppWebStudios, StalkBuyLove and Cwide Softech.",
+  keywords: ["Android development experience", "Vyntelligence", "humanLearning"],
+});
 
 function OrgIcon({ org, size = 56 }: { org: Org; size?: number }) {
   return org.icon ? (

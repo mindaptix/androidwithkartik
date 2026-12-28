@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/Container";
@@ -5,11 +6,13 @@ import { StoryShell } from "@/components/journey/StoryShell";
 import { Kicker, StoryCard, WordStrip } from "@/components/journey/StoryUI";
 import { TechLogo } from "@/components/TechLogo";
 
-export const metadata = {
-  title: "Education",
+export const metadata = pageMetadata({
+  path: "/education",
+  title: "Education & Google Android Certification",
   description:
-    "Education and learning of Kartik Setia — DC DAV Public School Fazilka, B.Tech in Computer Science & Engineering from Punjabi University Patiala (2011–2015), Google Certified Associate Android Developer (Mar 2018), courses from Udemy and Imperial College London, and volunteering with Donate an Hour.",
-};
+    "Kartik Setia’s education: B.Tech in Computer Science from Punjabi University Patiala and the Google Associate Android Developer certification (2018).",
+  keywords: ["Google certified Android developer", "Associate Android Developer"],
+});
 
 const onTheRoad = [
   { emoji: "🎟️", title: "Droidcon India 2026", text: "Ticket sponsored by Eduardo P. & Greg Fawson — two days of CameraX, Media3 and Compose sessions with the Googlers.", color: "#34A853" },
