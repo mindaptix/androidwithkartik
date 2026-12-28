@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
   path: "/blog",
   title: "Android Development Blog: Kotlin, Compose & App Guides",
   description:
-    "A new Android article every day: Kotlin, Jetpack Compose, app performance, Play Store releases, and practical guides to planning and hiring for mobile app development.",
+    "A new Android article every day: Kotlin, Jetpack Compose, performance and Play Store releases, plus guides to planning and hiring for mobile app development.",
   keywords: ["Android development blog", "Kotlin tutorials", "Jetpack Compose tutorials", "mobile app development guides"],
 });
 

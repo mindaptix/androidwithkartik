@@ -172,7 +172,7 @@ export default function SkillsPage() {
                 color="#34A853"
               />
               <h1 className="font-display text-5xl font-bold leading-[0.98] tracking-tight sm:text-6xl">
-                Android at heart,{" "}
+                Mobile app developer,{" "}
                 <span className="font-serif text-[1.1em] font-normal italic text-[#34A853]">
                   curious
                 </span>{" "}

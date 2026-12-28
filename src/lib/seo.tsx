@@ -26,8 +26,10 @@ export function pageMetadata({
 }): Metadata {
   const images = [{ url: image, width: 1200, height: 630, alt: title }];
   const shared = { title, description, url: path, siteName: siteConfig.name, images };
+  // Google cuts titles at about 60 characters, so the site name is only added when it fits.
+  const fits = `${title} — ${siteConfig.name}`.length <= 62;
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: absoluteTitle || !fits ? { absolute: title } : title,
     description,
     ...(keywords?.length ? { keywords } : {}),
     alternates: { canonical: path, types: { "application/rss+xml": "/rss.xml" } },

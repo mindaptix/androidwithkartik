@@ -23,8 +23,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getLivePost(slug);
   if (!post) return {};
-  const { title, description, tags, date, cover } = post.frontmatter;
-  return pageMetadata({ path: `/blog/${slug}`, title, absoluteTitle: true, description, keywords: tags, publishedTime: date, image: cover });
+  const { title, seoTitle, description, tags, date, cover } = post.frontmatter;
+  return pageMetadata({ path: `/blog/${slug}`, title: seoTitle ?? title, absoluteTitle: true, description, keywords: tags, publishedTime: date, image: cover });
 }
 
 export default async function BlogPostPage({

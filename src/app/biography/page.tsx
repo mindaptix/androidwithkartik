@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
   path: "/biography",
   title: "Kartik Setia: Senior Mobile App Developer",
   description:
-    "Kartik Setia is a senior mobile app developer in India with 10+ years in Android, Kotlin and Java. Engineer at Vyntelligence, conference speaker and hackathon judge.",
+    "Kartik Setia is a senior mobile app developer in India with 10+ years in Android, Kotlin and Java. Engineer at Vyntelligence, speaker and hackathon judge.",
   keywords: ["Kartik Setia", "mobile app developer India", "senior mobile app developer"],
 });
 

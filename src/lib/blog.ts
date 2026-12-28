@@ -6,6 +6,8 @@ import { cacheLife } from "next/cache";
 
 export type BlogFrontmatter = {
   title: string;
+  /** Shorter title for search results, when the title is over about 60 characters. */
+  seoTitle?: string;
   description: string;
   /** ISO date. A future date (with time and offset) schedules the post: it goes live by itself, no deploy needed. */
   date: string;
@@ -59,6 +61,7 @@ function getAllPosts(): BlogPost[] {
         date: fm.date ?? new Date().toISOString(),
         tags: fm.tags ?? [],
         published,
+        ...(fm.seoTitle ? { seoTitle: fm.seoTitle } : {}),
         ...(fm.medium ? { medium: fm.medium } : {}),
         readingMinutes: Math.max(1, Math.round(rt.minutes)),
       } satisfies BlogPost;
@@ -120,6 +123,7 @@ function getRawPostBySlug(slug: string): { frontmatter: BlogPost; body: string }
     date: fm.date ?? new Date().toISOString(),
     tags: fm.tags ?? [],
     published: fm.published ?? true,
+    ...(fm.seoTitle ? { seoTitle: fm.seoTitle } : {}),
     ...(fm.medium ? { medium: fm.medium } : {}),
     readingMinutes: Math.max(1, Math.round(rt.minutes)),
   };

@@ -43,6 +43,9 @@ export default function OrganizationPage() {
                 <div>
                   <h1 className="font-display text-4xl font-bold leading-none tracking-tight sm:text-6xl">
                     <span className="font-serif font-normal italic text-[#6aa324]">Vyn</span>telligence
+                    <span className="mt-2 block text-xl font-semibold leading-snug tracking-normal text-slate-600 sm:text-2xl">
+                      Mobile app development experience
+                    </span>
                   </h1>
                   <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-slate-600">
                     <span>{o.role}</span>

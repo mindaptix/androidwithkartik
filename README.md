@@ -43,7 +43,8 @@ Add `content/blog/<slug>.mdx` with frontmatter:
 
 ```yaml
 title: "Post title"
-description: "One line summary"
+seoTitle: "Shorter title for Google" # optional, when title is over about 60 characters
+description: "One line summary, 100-160 characters"
 date: "2026-11-25"
 tags: ["android"]
 published: true # optional, defaults to true

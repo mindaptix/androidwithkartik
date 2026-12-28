@@ -46,7 +46,7 @@ export default function TravelsPage() {
             <div className="space-y-4">
               <Kicker n={1} label="Travels" note="Europe · Asia · India" color="#EA4335" />
               <h1 className="font-display text-5xl font-bold leading-[0.98] tracking-tight sm:text-6xl">
-                10 countries &amp; <span className="font-serif text-[1.1em] font-normal italic text-[#EA4335]">counting</span>.
+                Travels: 10 countries &amp; <span className="font-serif text-[1.1em] font-normal italic text-[#EA4335]">counting</span>.
               </h1>
               <p className="max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
                 Droidcons took me abroad; curiosity kept me on the road. Alps, old towns and Himalayan villages — with

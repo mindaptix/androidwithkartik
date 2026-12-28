@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
   path: "/services",
   title: "Mobile App Development Services",
   description:
-    "Mobile app development services by Kartik Setia, a senior mobile app developer with 10+ years of experience. Android, Kotlin Multiplatform, Compose and app performance.",
+    "Mobile app development services by Kartik Setia, a senior mobile app developer with 10+ years of experience in Android, Kotlin Multiplatform and performance.",
   keywords: [
     "mobile app development services",
     "mobile app development",

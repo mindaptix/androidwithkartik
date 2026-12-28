@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
   path: "/activities",
   title: "Android Speaker: Talks, Droidcon & Hackathon Juries",
   description:
-    "Talks, hackathon juries and Android community work by Kartik Setia: Droidcon organising team since 2019, GenAI Conclave, InnoSprint 2.0, DevFest Chandigarh and more.",
+    "Talks, hackathon juries and Android community work by Kartik Setia: Droidcon organising team since 2019, GenAI Conclave, InnoSprint 2.0 and DevFest Chandigarh.",
   keywords: ["Android speaker", "Droidcon speaker", "hackathon judge India"],
 });
 
@@ -32,7 +32,7 @@ export default function ActivitiesPage() {
             <div className="space-y-5">
               <Kicker n={1} label="My activities" note="Talks · Juries · Community" color="#EA4335" />
               <h1 className="font-display text-5xl font-bold leading-[0.98] tracking-tight sm:text-6xl">
-                Talks, juries &amp;{" "}
+                Android talks, juries &amp;{" "}
                 <span className="font-serif text-[1.1em] font-normal italic text-[#EA4335]">community</span>.
               </h1>
               <p className="max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">

@@ -56,7 +56,7 @@ export default function EducationPage() {
         <StoryCard>
           <Kicker n={1} label="Education" note="School · College · Certification" color="#F9AB00" />
           <h1 className="mt-4 font-display text-5xl font-bold leading-[0.98] tracking-tight sm:text-6xl">
-            Learning, <span className="font-serif text-[1.1em] font-normal italic text-[#F9AB00]">always</span>.
+            Education: learning, <span className="font-serif text-[1.1em] font-normal italic text-[#F9AB00]">always</span>.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
             From DC DAV in Fazilka to a B.Tech in Computer Science at Punjabi University, Patiala — then a Google
