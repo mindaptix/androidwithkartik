@@ -1,6 +1,6 @@
 ## AndroidWithKartik.com
 
-Personal site of **Kartik Setia**, Senior Android Engineer — an animated "scroll story" built with
+Personal site of **Kartik Setia**, mobile app developer (Android) — an animated "scroll story" built with
 **Next.js 16 (App Router)**, **React 19** and **Tailwind CSS v4**.
 
 Pages: Home (journey), Services, Biography, Skills, Activities, Organization, Education, My Work, Travels, Blog.

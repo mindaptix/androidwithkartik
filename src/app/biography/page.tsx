@@ -10,10 +10,10 @@ import { siteConfig } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/biography",
-  title: "Kartik Setia: Senior Android Developer Biography",
+  title: "Kartik Setia: Senior Mobile App Developer",
   description:
-    "Kartik Setia is a Senior Android Developer in India with 10+ years in Kotlin, Java and Jetpack Compose. Engineer at Vyntelligence, conference speaker and hackathon judge.",
-  keywords: ["Kartik Setia", "Senior Android Developer India", "Android developer biography"],
+    "Kartik Setia is a senior mobile app developer in India with 10+ years in Android, Kotlin and Java. Engineer at Vyntelligence, conference speaker and hackathon judge.",
+  keywords: ["Kartik Setia", "mobile app developer India", "senior mobile app developer"],
 });
 
 const chips = [
@@ -111,7 +111,7 @@ export default function BiographyPage() {
           <h1 className="mt-5 font-display text-5xl font-bold leading-[0.95] tracking-tight text-white sm:text-7xl">
             {profile.name}
             <span className="mt-3 block text-2xl font-semibold tracking-normal text-white/80 sm:text-3xl">
-              Senior Android Developer
+              Senior Mobile App Developer
             </span>
           </h1>
           <p className="mt-3 font-serif text-2xl italic text-[#7ee8b0] sm:text-3xl">Android, with heart.</p>

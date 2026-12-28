@@ -16,7 +16,7 @@ export type ProfileProject = {
 
 export const profile = {
   name: "Kartik Setia",
-  headlineRole: "Android Engineer",
+  headlineRole: "Mobile App Developer",
   location: "Gurgaon, India",
   email: "kartiksetia@gmail.com",
   links: {

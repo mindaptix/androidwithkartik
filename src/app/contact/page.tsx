@@ -8,10 +8,10 @@ import { siteConfig } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/contact",
-  title: "Contact an Android App Developer",
+  title: "Contact a Mobile App Developer",
   description:
     "Talk to Kartik Setia about a mobile app development project, an Android role, speaking or mentoring. Use the form or email kartiksetia@gmail.com.",
-  keywords: ["hire Android developer", "contact Android app developer", "mobile app development enquiry"],
+  keywords: ["hire mobile app developer", "contact mobile app developer", "mobile app development enquiry"],
 });
 
 const elsewhere = [

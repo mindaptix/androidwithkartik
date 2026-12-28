@@ -676,10 +676,10 @@ export function JourneyStory({
               Let’s talk →
             </Link>
             <Link
-              href="/services"
+              href="/services/hire-mobile-app-developer"
               className="inline-flex h-12 items-center rounded-full border border-white/30 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
-              App development services →
+              Hire a mobile app developer →
             </Link>
           </div>
         </div>
@@ -786,7 +786,7 @@ export function JourneyStory({
             <span className="font-serif font-normal italic text-[#7ee8b0]">next.</span>
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-lg text-white/70">
-            Senior Android Engineer — Kotlin, Compose, video and performance. Roles, talks, mentoring
+            Senior mobile app developer — Android, Kotlin, Compose, video and performance. Roles, talks, mentoring
             or just a hello.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">

@@ -13,10 +13,10 @@ import { cn } from "@/lib/utils";
 
 export const metadata = pageMetadata({
   path: "/skills",
-  title: "Android Developer Skills: Kotlin, Compose, KMP & iOS",
+  title: "Mobile App Developer Skills: Kotlin, Android & iOS",
   description:
     "The mobile app development skills of Kartik Setia: Kotlin, Java, Jetpack Compose, Kotlin Multiplatform, CameraX, Room, Swift/iOS, React and Next.js.",
-  keywords: ["Android developer skills", "Kotlin developer", "Jetpack Compose developer", "Kotlin Multiplatform developer"],
+  keywords: ["mobile app developer skills", "Kotlin developer", "Jetpack Compose developer", "Kotlin Multiplatform developer"],
 });
 
 // Google-ish accents per group so the cards match the home page palette.

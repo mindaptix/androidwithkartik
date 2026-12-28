@@ -5,6 +5,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 
 const nav = [
   { href: "/services", label: "App development services" },
+  { href: "/services/hire-mobile-app-developer", label: "Hire a mobile app developer" },
   { href: "/biography", label: "Biography" },
   { href: "/skills", label: "Skills" },
   { href: "/activities", label: "Activities" },
@@ -38,7 +39,7 @@ export function SiteFooter() {
           <div className="space-y-4">
             <BrandLogo size="lg" showDomain />
             <p className="max-w-md text-sm leading-relaxed text-white/60">
-              Senior Android Developer (Kotlin / Jetpack Compose) focused on performance,
+              Senior mobile app developer (Android, Kotlin, Jetpack Compose) focused on performance,
               stability, and pragmatic architecture.
             </p>
             <a

@@ -54,7 +54,7 @@ export function PortraitCard({
             <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
               <div>
                 <p className="font-display text-lg font-bold text-white">{caption}</p>
-                <p className="text-xs font-medium text-white/70">Senior Android Engineer</p>
+                <p className="text-xs font-medium text-white/70">Senior Mobile App Developer</p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-semibold text-white/90 ring-1 ring-white/15 backdrop-blur">
                 <span className="live-dot" aria-hidden /> Available

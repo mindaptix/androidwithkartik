@@ -5,7 +5,7 @@ import { siteConfig } from "@/lib/site";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "AndroidWithKartik — Kartik Setia, Senior Android Engineer";
+export const alt = "AndroidWithKartik — Kartik Setia, Mobile App Developer";
 
 export default async function OpenGraphImage() {
   const mark = await fs.readFile(path.join(process.cwd(), "public/brand/awk-mark.png"));
@@ -51,7 +51,7 @@ export default async function OpenGraphImage() {
               <span>Kartik</span>
             </div>
             <div style={{ fontSize: 34, fontWeight: 700, color: "rgba(255,255,255,0.75)" }}>
-              Kartik Setia · Senior Android Engineer
+              Kartik Setia · Mobile App Developer
             </div>
             <div style={{ fontSize: 26, fontWeight: 600, color: "rgba(255,255,255,0.55)" }}>
               Kotlin · Jetpack Compose · Speaker · Droidcon

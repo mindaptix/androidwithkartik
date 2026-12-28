@@ -171,16 +171,16 @@ export const servicePages: ServicePage[] = [
     reading: { label: "All Android and Kotlin articles", href: "/blog" },
   },
   {
-    slug: "hire-android-developer",
-    name: "Hire an Android developer",
-    title: "Hire a Senior Android Developer (Remote, India)",
+    slug: "hire-mobile-app-developer",
+    name: "Hire a mobile app developer",
+    title: "Hire a Mobile App Developer (Remote, India)",
     description:
-      "Hire a senior Android developer with 10+ years in Kotlin and Java. Google certified, based in India and used to working remotely with UK teams.",
-    keywords: ["hire Android developer", "hire Android app developer India", "remote Android developer", "freelance Android developer", "Kotlin developer for hire"],
-    h1: "Hire a senior",
-    accent: "Android developer",
+      "Hire a mobile app developer with 10+ years of experience. Android in Kotlin, shared Android and iOS code, Google certified, working remotely from India.",
+    keywords: ["hire mobile app developer", "hire mobile app developer India", "mobile app developer for hire", "remote mobile app developer", "freelance mobile app developer", "hire Android developer"],
+    h1: "Hire a",
+    accent: "mobile app developer",
     intro:
-      "I am Kartik Setia, an Android engineer since 2015. I have worked from India with a London-based product team, and remotely on video-first field apps.",
+      "I am Kartik Setia, a mobile app developer since 2015 with Android as my speciality. I have worked from India with a London-based product team, and remotely on video-first field apps.",
     color: "#F9AB00",
     emoji: "🤝",
     sections: [
@@ -204,6 +204,7 @@ export const servicePages: ServicePage[] = [
       },
     ],
     faqs: [
+      { q: "Can I hire you for both Android and iPhone apps?", a: "Yes, where Kotlin Multiplatform fits: the logic is shared and each platform gets a suitable interface. For an iPhone-only app, a dedicated iOS developer is the better choice." },
       { q: "Which time zones do you work with?", a: "I am in India (IST). That overlaps well with the UK and Europe, and with the US East Coast in their morning." },
       { q: "Will you sign an NDA?", a: "Yes, we can agree an NDA before you share code or designs." },
       { q: "How do we start?", a: "Send a short note about the app, the problem and your timeline. I will reply with questions or suggest a call." },

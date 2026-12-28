@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     // "About" became "Biography".
     return [
+      { source: "/services/hire-android-developer", destination: "/services/hire-mobile-app-developer", permanent: true },
       { source: "/about", destination: "/biography", permanent: true },
       // Experience + Timeline became "Organization".
       { source: "/experience", destination: "/organization", permanent: true },
