@@ -1,0 +1,119 @@
+---
+title: "Navigation 3 in Jetpack Compose: A Practical Guide"
+description: "Learn Navigation 3 for Jetpack Compose: own the back stack, define typed keys, show screens with NavDisplay, save state, scope ViewModels and handle deep links."
+date: "2027-01-11T09:00:00+05:30"
+tags: ["android", "jetpack-compose", "navigation", "kotlin"]
+published: true
+---
+
+With earlier Compose navigation, a `NavController` held the back stack and you asked it to do things. **Navigation 3** turns that around: the back stack is a list that belongs to you. Add an item to go forward, remove it to go back. If you know how to change state in Compose, you already know most of it.
+
+<img src="/blog/navigation-3-jetpack-compose-guide/diagram.jpg" alt="How Navigation 3 works: keys in a back stack are turned into screens by an entryProvider and shown by NavDisplay" width="1200" height="407" loading="lazy" />
+
+## Set it up
+
+You need `compileSdk` 36 or higher. At the time of writing the stable version is 1.2.2, so check the [Navigation 3 release page](https://developer.android.com/jetpack/androidx/releases/navigation3) for a newer one.
+
+```kotlin
+plugins {
+    id("org.jetbrains.kotlin.plugin.serialization")
+}
+
+dependencies {
+    implementation("androidx.navigation3:navigation3-runtime:1.2.2")
+    implementation("androidx.navigation3:navigation3-ui:1.2.2")
+}
+```
+
+## Describe destinations with keys
+
+A key is a small serializable class. Its properties are the arguments, so there are no route strings to mistype.
+
+```kotlin
+@Serializable
+data object Home : NavKey
+
+@Serializable
+data class Product(val id: String) : NavKey
+```
+
+Keep keys small. Pass an ID and load the object in the destination, because the back stack has to be saved and restored.
+
+## Show the current screen
+
+```kotlin
+@Composable
+fun AppNavigation() {
+    val backStack = rememberNavBackStack(Home)
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        entryProvider = entryProvider {
+            entry<Home> {
+                HomeScreen(onProductClick = { id -> backStack.add(Product(id)) })
+            }
+            entry<Product> { key ->
+                ProductScreen(productId = key.id)
+            }
+        },
+    )
+}
+```
+
+`rememberNavBackStack` keeps the stack through configuration changes and process death. A plain `remember` with a list works for a quick demo, but the user would land back on the first screen after rotation.
+
+Notice that `HomeScreen` receives a lambda and knows nothing about navigation. That keeps it easy to preview and test.
+
+## Give each screen its own ViewModel
+
+By default you may find ViewModels living longer than their screen. Add the `androidx.lifecycle:lifecycle-viewmodel-navigation3` library, then the decorators:
+
+```kotlin
+NavDisplay(
+    backStack = backStack,
+    entryDecorators = listOf(
+        rememberSaveableStateHolderNavEntryDecorator(),
+        rememberViewModelStoreNavEntryDecorator(),
+    ),
+    entryProvider = entryProvider { /* ... */ },
+)
+```
+
+The first keeps `rememberSaveable` state for each entry. The second gives each entry its own ViewModel store, which is cleared when the entry is removed. If you set `entryDecorators` yourself, include the saveable state one, since you are replacing the default list.
+
+## Everyday tasks are list operations
+
+**After login, remove the login screen:**
+
+```kotlin
+backStack.clear()
+backStack.add(Home)
+```
+
+**Avoid opening the same screen twice on a double tap:**
+
+```kotlin
+if (backStack.lastOrNull() != Product(id)) {
+    backStack.add(Product(id))
+}
+```
+
+**Open a deep link with a sensible back path:** build the list you want, such as `Home` and then `Product(id)`, as the starting stack.
+
+Because it is only a list, you can unit test this logic without an emulator.
+
+## Should you migrate now?
+
+- **New Compose app:** a good place to begin with Navigation 3.
+- **Compose app on Navigation 2:** there is no rush. Plan it when you are already changing navigation, for example to add a list and detail layout for tablets.
+- **App still using fragments:** convert the screens first. I explained the order in [migrating XML views to Compose](/blog/migrate-xml-to-jetpack-compose).
+
+## Common mistakes
+
+1. Putting whole objects in keys instead of IDs
+2. Using `remember` instead of `rememberNavBackStack`
+3. Passing the back stack deep into composables. Pass callbacks instead.
+4. Removing the last item, which leaves nothing to display
+
+Google's [Navigation 3 documentation](https://developer.android.com/guide/navigation/navigation-3) covers scenes and animations. If your team wants help with navigation or a wider Compose move, see my [Jetpack Compose development service](/services/jetpack-compose-development).

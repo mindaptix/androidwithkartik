@@ -1,0 +1,131 @@
+---
+title: "Jetpack Compose UI Testing: A Beginner-Friendly Guide"
+description: "Write reliable Jetpack Compose UI tests in Kotlin: setup, finding nodes, testing states and clicks, the v2 test APIs, waiting and avoiding flaky tests."
+date: "2027-01-14T09:00:00+05:30"
+tags: ["android", "jetpack-compose", "testing", "kotlin"]
+published: true
+---
+
+Compose makes UI testing much more pleasant than it used to be. You can test a single screen without launching the whole app, and you can give it any state you like. The trick is to test what the **user sees**, not how the screen is built.
+
+## Setup
+
+```kotlin
+dependencies {
+    val bom = platform("androidx.compose:compose-bom:<latest>")
+    androidTestImplementation(bom)
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation(bom)
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
+```
+
+The manifest artifact provides the empty activity that `createComposeRule()` needs.
+
+## Make the screen testable
+
+Split the screen from its ViewModel. The inner composable takes state and callbacks:
+
+```kotlin
+@Composable
+fun LoginScreen(
+    state: LoginUiState,
+    onEmailChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+) { /* ... */ }
+```
+
+Now a test needs no network, no dependency injection and no fake server.
+
+<img src="/blog/jetpack-compose-ui-testing-guide/diagram.jpg" alt="The four parts of a Jetpack Compose UI test: set content, find, act and assert" width="1200" height="407" loading="lazy" />
+
+## Your first test
+
+```kotlin
+class LoginScreenTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    @Test
+    fun signInIsDisabledUntilEmailIsEntered() {
+        rule.setContent {
+            var state by remember { mutableStateOf(LoginUiState()) }
+            LoginScreen(
+                state = state,
+                onEmailChange = { state = state.copy(email = it) },
+                onSubmit = {},
+            )
+        }
+
+        rule.onNodeWithText("Sign in").assertIsNotEnabled()
+        rule.onNodeWithText("Email").performTextInput("sam@example.com")
+        rule.onNodeWithText("Sign in").assertIsEnabled()
+    }
+}
+```
+
+The test name says what should happen. When it fails in six months, that sentence is what you will read first.
+
+## Find things the way users do
+
+In order of preference:
+
+1. `onNodeWithText("Sign in")` for visible text
+2. `onNodeWithContentDescription("Close")` for icons
+3. `onNodeWithTag("order_list")` when neither is practical
+
+If you can't find an icon button by its description, a screen reader can't either, so the test has just found an accessibility bug.
+
+When a search doesn't match, print the tree:
+
+```kotlin
+rule.onRoot().printToLog("TREE")
+```
+
+Buttons merge the text inside them. If you need an inner element, pass `useUnmergedTree = true`.
+
+## Test states, not just the happy path
+
+```kotlin
+@Test
+fun showsRetryWhenLoadingFails() {
+    var retried = false
+    rule.setContent {
+        OrdersScreen(state = OrdersUiState.Error, onRetry = { retried = true })
+    }
+
+    rule.onNodeWithText("Try again").performClick()
+
+    assertTrue(retried)
+}
+```
+
+Loading, empty, error and very long text are where bugs hide, and they are the hardest states to reach by hand.
+
+## Know about the v2 test APIs
+
+Newer Compose versions include **v2** test rules, and the original ones are deprecated. The import changes to `androidx.compose.ui.test.junit4.v2.createComposeRule`.
+
+The important difference is timing. In v1, a launched coroutine ran at once. In v2 it is **queued**, which is closer to real life. If a test reads a ViewModel straight after calling it, wait first:
+
+```kotlin
+viewModel.loadData()
+rule.waitForIdle()
+assertEquals(Success, viewModel.state.value)
+```
+
+Google's [v2 migration guide](https://developer.android.com/develop/ui/compose/testing/migrate-v2) lists every changed import.
+
+## Avoid flaky tests
+
+- Never use `Thread.sleep`. The rule already waits for Compose to be idle.
+- For work outside Compose, use `rule.waitUntil { ... }` with a condition.
+- For endless animations, take control of time with `rule.mainClock.autoAdvance = false`.
+- Use fakes instead of a real server.
+- Take text from string resources if your app is translated.
+
+## How many do you need?
+
+Put most tests on the ViewModel and data layer, where they are fast. Add UI tests for screens with many states, and a few end-to-end tests for the journeys that earn money, such as sign-up and checkout.
+
+If your screen is hard to test, its state is probably mixed with its layout. Cleaning that up also helps with [slow recomposition](/blog/jetpack-compose-recomposition-performance). For help adding tests to an existing app, see my [Compose development service](/services/jetpack-compose-development).

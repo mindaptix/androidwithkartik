@@ -1,0 +1,112 @@
+---
+title: "How to Fix ANR Errors in an Android App"
+description: "What causes ANRs in Android apps, the timeouts that trigger them, how to read an ANR trace, and practical Kotlin fixes for slow work, locks and receivers."
+date: "2027-01-12T09:00:00+05:30"
+tags: ["android", "performance", "anr", "kotlin"]
+published: true
+---
+
+"App isn't responding" is worse than a crash in one way: the user has to sit and watch it. An **ANR** happens when the main thread is too busy to answer the system in time. The fix is nearly always the same idea: find what is holding the main thread, and move it.
+
+## When Android raises an ANR
+
+According to the [official ANR guide](https://developer.android.com/topic/performance/vitals/anr), common triggers include:
+
+- **Input:** no response to a touch or key press within **5 seconds**
+- **Foreground service:** `startForeground()` isn't called within **5 seconds** of `startForegroundService()`
+- **Broadcast:** a receiver takes longer than **10 seconds** while the app has a foreground activity
+- **Services and jobs:** `onCreate`, `onStartCommand`, `onStartJob` and similar callbacks take too long
+
+Google Play also watches the rate. The [bad behaviour threshold](https://developer.android.com/topic/performance/vitals) is **0.47%** of daily users seeing an ANR overall, or **8%** on a single phone model. Crossing it can make your app harder to find.
+
+<img src="/blog/fix-anr-android-app/diagram.jpg" alt="Five steps to find the cause of an ANR in an Android app" width="1200" height="784" loading="lazy" />
+
+## Read the trace
+
+Open the largest ANR cluster in Play Console and look at the thread called `main`.
+
+**It is running your code.** You have found the slow work:
+
+```text
+"main" Runnable
+  at com.example.ReportParser.parse(ReportParser.kt:88)
+  at com.example.ReportActivity.onCreate(ReportActivity.kt:31)
+```
+
+**It is `Blocked`.** Something else holds a lock. The trace names the thread, so jump to it:
+
+```text
+"main" Blocked
+  - waiting to lock <0x0c2f> held by thread 23
+```
+
+**It is waiting in `BinderProxy.transact`.** Your app called another process, which was slow to reply.
+
+**It is idle, in `nativePollOnce`.** The main thread had already recovered when the trace was taken. Look for heavy work just before it, and at other clusters first.
+
+## Fix 1: Move disk and CPU work off the main thread
+
+```kotlin
+class ReportViewModel(private val parser: ReportParser) : ViewModel() {
+    fun load(file: File) {
+        viewModelScope.launch {
+            val report = withContext(Dispatchers.Default) { parser.parse(file) }
+            _state.update { it.copy(report = report) }
+        }
+    }
+}
+```
+
+Use `Dispatchers.IO` for files and databases, and `Dispatchers.Default` for calculations. `viewModelScope.launch` on its own does **not** leave the main thread.
+
+## Fix 2: Remove runBlocking
+
+`runBlocking` on the main thread stops it until the coroutine ends. It often hides in interceptors, dependency injection modules and `onCreate`. Make the caller suspend, or show a loading state.
+
+## Fix 3: Hold locks briefly
+
+If a background thread holds a lock while it writes a large file, and the UI needs the same lock, the UI waits for the disk. Do the slow part outside the lock and only swap the result inside it.
+
+## Fix 4: Keep receivers short
+
+`onReceive` runs on the main thread. Hand longer work to WorkManager:
+
+```kotlin
+class SyncReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        WorkManager.getInstance(context)
+            .enqueue(OneTimeWorkRequestBuilder<SyncWorker>().build())
+    }
+}
+```
+
+If you use `goAsync()`, always call `finish()`, including when an exception is thrown.
+
+## Fix 5: Call startForeground first
+
+Post the notification at the very start of the service, before loading anything. Many of these ANRs come from doing setup work first.
+
+## Catch them before your users do
+
+Turn on StrictMode in debug builds:
+
+```kotlin
+if (BuildConfig.DEBUG) {
+    StrictMode.setThreadPolicy(
+        StrictMode.ThreadPolicy.Builder()
+            .detectDiskReads()
+            .detectDiskWrites()
+            .detectNetwork()
+            .penaltyLog()
+            .build()
+    )
+}
+```
+
+On Android 11 and later, `ApplicationExitInfo` tells you why the app last stopped, including ANRs and their traces. Log it to your own analytics to see problems Play groups differently.
+
+## Test on a slow phone
+
+A read that takes a moment on your flagship can take far longer on an old phone with nearly full storage. Keep one of those on your desk.
+
+Many startup ANRs share a cause with slow launches, so [improving startup time](/blog/improve-android-app-startup-time) helps both. If ANRs are hurting your ratings, that is part of my [app performance work](/services/android-app-performance-optimization).

@@ -1,0 +1,118 @@
+---
+title: "Add Kotlin Multiplatform to an Existing Android App"
+description: "Add Kotlin Multiplatform to an existing Android app step by step: choose the first module, use expect and actual, connect iOS, and avoid common traps."
+date: "2027-01-16T09:00:00+05:30"
+tags: ["android", "kotlin-multiplatform", "ios", "kotlin", "app-development"]
+published: true
+---
+
+You have a working Android app in Kotlin and now you need iOS. A rewrite is one answer. **Kotlin Multiplatform** (KMP) is another: keep the Android app, move some logic into a shared module, and use that module from both sides.
+
+Google [officially supports KMP](https://developer.android.com/kotlin/multiplatform) for sharing business logic between Android and iOS, and describes it as stable and ready for production. Several Jetpack libraries work with it, including Room, DataStore, ViewModel and Paging.
+
+<img src="/blog/add-kotlin-multiplatform-to-existing-android-app/diagram.jpg" alt="Five stages for adding Kotlin Multiplatform to an existing Android app" width="1200" height="434" loading="lazy" />
+
+## Choose the first module
+
+Good first candidates have clear inputs and outputs and few Android imports:
+
+- Validation rules and price calculations
+- API models and the network client
+- Date, currency and formatting logic
+- Feature flags
+
+Leave these for later: anything with `Context`, camera, notifications or complicated UI.
+
+A quick test is to search the package for `import android.` and `import java.`. The fewer results, the easier the move.
+
+## Create the shared module
+
+In Android Studio, choose **File > New > New Module > Kotlin Multiplatform Shared Module**. The [official guide](https://developer.android.com/kotlin/multiplatform/migrate) asks for Android Gradle Plugin 8.8.0 or higher. The wizard doesn't connect the module to your app, so add it yourself:
+
+```kotlin
+dependencies {
+    implementation(project(":shared"))
+}
+```
+
+You get three main source sets:
+
+- `commonMain`: shared Kotlin
+- `androidMain`: Android-only parts
+- `iosMain`: iOS-only parts
+
+## Move the code
+
+Plain Kotlin moves without changes:
+
+```kotlin
+// commonMain
+class DiscountCalculator {
+    fun finalPrice(priceInCents: Long, percent: Int): Long {
+        require(percent in 0..100)
+        return priceInCents - priceInCents * percent / 100
+    }
+}
+```
+
+Move its tests into `commonTest` at the same time. They then run on both platforms, which is one of the best parts of KMP.
+
+Libraries built on Java need a replacement. Typical swaps are Ktor for Retrofit, kotlinx.serialization for Gson, and kotlinx-datetime for `java.time`.
+
+## Platform differences
+
+When shared code needs something from the platform, you have two options. A plain interface is often the simplest:
+
+```kotlin
+// commonMain
+interface Analytics {
+    fun track(event: String)
+}
+
+class CheckoutTracker(private val analytics: Analytics) {
+    fun paid() = analytics.track("checkout_paid")
+}
+```
+
+Each app passes in its own version. For small facts, `expect` and `actual` work well:
+
+```kotlin
+// commonMain
+expect fun platformName(): String
+
+// androidMain
+actual fun platformName() = "Android ${android.os.Build.VERSION.SDK_INT}"
+
+// iosMain
+actual fun platformName() =
+    platform.UIKit.UIDevice.currentDevice.systemName()
+```
+
+## Ship on Android first
+
+Release the Android app with the shared module before writing any iOS code. Users should notice nothing. You have now tested the build setup, CI and app size in production, with very little risk.
+
+## Connect iOS
+
+The module template builds an iOS framework, and Xcode runs a Gradle task before compiling. From Swift, the shared class looks like a normal one:
+
+```swift
+import sharedKit
+
+let price = DiscountCalculator().finalPrice(priceInCents: 1000, percent: 20)
+```
+
+Bring your iOS developer in **now**, not at the end. Suspend functions, flows and sealed classes need some thought to feel natural in Swift, and their opinion should shape the shared API.
+
+## Traps to avoid
+
+- **Sharing everything at once.** Big moves stall. One module at a time is easier to finish and to undo.
+- **An API that only suits Kotlin.** Keep public functions simple.
+- **No Mac in CI.** iOS builds need one.
+- **Forgetting that somebody must maintain it.** Agree who fixes the shared module when iOS breaks.
+
+## Is it worth it?
+
+KMP makes sense when both apps must follow the same rules and you already have Kotlin skills. If the app is mostly simple screens, another route may be quicker, as I described in [native vs cross-platform](/blog/native-android-vs-cross-platform-app-development).
+
+If you'd like to talk through your own codebase, see my [Kotlin Multiplatform service](/services/kotlin-multiplatform-app-development).

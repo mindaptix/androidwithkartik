@@ -1,0 +1,80 @@
+---
+title: "Mobile App Maintenance: What Happens After Launch"
+description: "What mobile app maintenance includes, a weekly, monthly and yearly checklist for Android apps, what neglect really costs, and how to agree a fair support plan."
+date: "2027-01-17T09:00:00+05:30"
+tags: ["app-maintenance", "app-development", "google-play", "hiring", "mobile-app-developer"]
+published: true
+---
+
+An app doesn't wear out, but everything around it moves. Android gets a new version each year, Google Play changes its rules, libraries stop being supported and phones change shape. Maintenance is the work of keeping up. Skip it for long enough and one small update becomes a rescue project.
+
+## What maintenance includes
+
+- **Corrective:** fixing crashes and bugs
+- **Adaptive:** new Android versions, store rules and devices
+- **Preventive:** updating libraries, improving tests, removing dead code
+- **Improvement:** small changes based on what users say
+
+New features are separate. Mixing them into the same budget is how maintenance quietly disappears.
+
+<img src="/blog/mobile-app-maintenance-checklist/diagram.jpg" alt="A mobile app maintenance calendar with weekly, monthly and yearly tasks" width="1200" height="494" loading="lazy" />
+
+## Every week
+
+- Check **Android vitals** in Play Console for new crash and ANR groups. Google's overall thresholds are 1.09% for user-perceived crashes and 0.47% for ANRs.
+- Read new reviews and answer them. A calm reply to a one-star review is read by everyone who comes later.
+- Confirm that sign-up, login and payment still work. Try them yourself on a real phone.
+
+## Every month
+
+- Update libraries in small groups, and read the release notes for anything with a major version change.
+- Release something, even if it is small. Teams that release rarely become afraid of releasing.
+- Look at hosting and third-party bills for surprises.
+- Check your Play Console inbox for policy messages. They have deadlines.
+
+## Every year
+
+- **Raise the target API level.** Google Play has moved this requirement forward every year, and falling behind blocks updates. My [target API guide](/blog/google-play-target-api-level-requirements) explains the steps.
+- **Test the new Android version** while it is still in beta.
+- **Review access.** Remove people who have left from Play Console, analytics, the code repository and the server.
+- **Check your keys and accounts.** Can you still find the upload key? Who receives the account emails?
+- **Update the data safety form and privacy policy** if your SDKs or features have changed.
+- **Remove features nobody uses.** Each one still costs time to test.
+
+## What neglect looks like
+
+It rarely fails in one day. It usually goes like this:
+
+1. The app works, so nobody touches it for two years.
+2. An urgent fix is needed.
+3. The project no longer builds with current tools.
+4. The target API is too low for Google Play to accept the update.
+5. A key library has been abandoned, and its replacement works differently.
+
+Now a one-line fix waits behind weeks of catching up, at the worst possible time.
+
+## What to agree with your developer
+
+Put these in writing:
+
+- **Response times.** For example, how quickly someone looks at a crash that stops payments, compared with a spelling mistake.
+- **What is included.** Library updates, yearly API work, store policy changes and monitoring.
+- **What isn't.** New features and redesigns, usually.
+- **A monthly summary.** What was updated, what broke and what is coming.
+- **Handover.** Code in your repository, a README that explains how to build and release, and accounts in your company's name.
+
+Pay for a regular block of time if the app earns money. If it is a small internal tool, a planned check every quarter may be enough. Either way, decide on purpose.
+
+## Taking over an app someone else built
+
+Start by checking the basics in this order:
+
+1. Does the code build on a clean computer?
+2. Does it match the version in the store?
+3. Do you have the upload key and owner access to Play Console?
+4. Which libraries and target API does it use?
+5. What are the top five crashes?
+
+The answers tell you whether you need a tune-up or a larger repair. If the first three are "yes", you are in a good position.
+
+Security belongs in this routine as well, and my [Android security checklist](/blog/android-app-security-checklist) is a good yearly review. If your app needs someone to look after it, or you have inherited one, [here is how I work with clients](/services/hire-mobile-app-developer).

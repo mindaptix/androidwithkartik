@@ -1,0 +1,118 @@
+---
+title: "Android Notification Permission: Best Practices in Kotlin"
+description: "Ask for the Android notification permission at the right time: how POST_NOTIFICATIONS works, Kotlin code for Compose, handling denial, and using channels well."
+date: "2027-01-15T09:00:00+05:30"
+tags: ["android", "notifications", "permissions", "kotlin", "jetpack-compose"]
+published: true
+---
+
+You often get one good chance to ask for notifications. Many apps waste it on the first launch, before the user knows what the app does. Here is how the permission works and how to ask well.
+
+## The rules
+
+Since Android 13 (API 33), apps need the `POST_NOTIFICATIONS` runtime permission. From the [official guide](https://developer.android.com/develop/ui/views/notifications/notification-permission):
+
+- On a **new install**, notifications are **off** until the user agrees.
+- If your app targets API 33 or higher, **you** choose when the dialog appears.
+- When a phone **upgrades** to Android 13, apps that already had a notification channel, and weren't switched off, keep the permission.
+- If the user **swipes the dialog away**, nothing changes, and you can ask again later.
+- Media session notifications are exempt.
+
+```xml
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+```
+
+<img src="/blog/android-notification-permission-best-practices/diagram.jpg" alt="Comparison: asking for notification permission on first launch versus after a user action" width="1200" height="494" loading="lazy" />
+
+## Choose the right moment
+
+Ask straight after the user does something that makes a notification useful:
+
+- Places an order: "Want to know when it's on its way?"
+- Saves a search: "We can tell you when a match appears."
+- Starts a long upload: "We'll let you know when it finishes."
+
+Each question answers "why?" before it is asked.
+
+## Ask in Compose
+
+```kotlin
+@Composable
+fun NotifyMeButton(onReady: () -> Unit, onDenied: () -> Unit) {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> if (granted) onReady() else onDenied() }
+
+    Button(onClick = {
+        val needsPermission =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+
+        if (needsPermission) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            onReady()
+        }
+    }) {
+        Text("Notify me")
+    }
+}
+```
+
+The user taps a button that says exactly what will happen, so the system dialog is no surprise.
+
+## When the answer is no
+
+Respect it. The feature should still work, just without the notification. Show the status inside the app instead.
+
+After repeated refusals, the system stops showing the dialog. At that point only the settings screen can help, so offer a link where it makes sense, such as your notification settings page:
+
+```kotlin
+val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+context.startActivity(intent)
+```
+
+Don't show that link on every launch. People uninstall apps that nag.
+
+## Use channels properly
+
+Channels let people switch off one kind of message without losing the rest. Split them by what users care about:
+
+```kotlin
+val channel = NotificationChannel(
+    "order_updates",
+    context.getString(R.string.channel_order_updates),
+    NotificationManager.IMPORTANCE_DEFAULT,
+)
+context.getSystemService(NotificationManager::class.java)
+    .createNotificationChannel(channel)
+```
+
+- Keep **offers** away from **order updates**. If they share a channel, one annoying offer costs you both.
+- Choose the importance carefully. After creation, only the user can raise it.
+- Use names a person understands: "Order updates", not "Channel 1".
+
+## Check before you send
+
+```kotlin
+if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+    // build and send
+}
+```
+
+Store the result with your analytics too. If you send a thousand messages and half can't be shown, your open rate is misleading.
+
+## Test list
+
+1. New install, allow
+2. New install, deny, and use the feature anyway
+3. Swipe the dialog away, then try again
+4. Turn off one channel in settings
+5. Android 12 or older, where no dialog appears
+6. Tap a notification when the app is closed, and check that back goes somewhere sensible
+
+Permission prompts are a small part of an app with a large effect on trust, much like the points in my [security checklist](/blog/android-app-security-checklist). If you'd like help with the rest of the app, see my [Android app development services](/services/android-app-development).
